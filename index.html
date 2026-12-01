@@ -40,6 +40,9 @@
   <div class="grid fit" id="liveGrid"></div>
 </div></section>
 
+<section class="sec g"><div class="wrap"><a class="ph-wrap banner" href="stadium.html?m=m1" style="display:block"><img class="ph" src="images/scenes/stadium.svg" alt="Illustration of the VR battle stadium: two fighters in a glowing ring, surrounded by a packed crowd and giant heart-rate screens" loading="lazy" decoding="async" width="1600" height="800">
+  <div class="caption"><div><span class="tag ac">The arena</span><h2 class="h2" style="margin-top:6px">190 countries. One ring.</h2></div><span class="btn sm p">Take a seat</span></div></a></div></section>
+
 <section class="sec g"><div class="wrap">
   <div class="head"><h2 class="h2">How it works</h2><span class="small">Four steps between you and your treatment.</span></div>
   <div class="grid sm">
@@ -54,7 +57,7 @@
 <section class="sec g"><div class="wrap cols">
   <div class="card stack" style="min-height:220px;justify-content:space-between">
     <span class="tag mu">Fighters in their own words</span>
-    <blockquote id="quote" style="margin:0;font-family:'Archivo Black',sans-serif;font-size:clamp(22px,3vw,34px);line-height:1.1"></blockquote>
+    <div class="row" style="flex-wrap:nowrap;gap:16px;align-items:center"><div class="ph-wrap por" style="width:clamp(72px,18cqi,120px);flex:none"><img class="ph" id="qImg" src="images/fighters/daniel.svg" alt="" width="400" height="400" loading="lazy"></div><blockquote id="quote" style="margin:0;font-family:'Archivo Black',sans-serif;font-size:clamp(22px,3vw,34px);line-height:1.1"></blockquote></div>
     <div class="between"><a id="quoteWho" class="small" href="fighters.html"></a><div class="row"><button class="chip" id="qPrev" aria-label="Previous quote">←</button><button class="chip" id="qNext" aria-label="Next quote">→</button></div></div>
   </div>
   <div class="grid sm">
@@ -78,7 +81,7 @@ $('#liveGrid').innerHTML=MATCHES.filter(m=>m.status==='live').map(m=>{const a=fi
 setInterval(()=>MATCHES.forEach(m=>{if(m.status!=='live')return;m.viewers+=Math.floor(rnd(100,1400));const e=$(`[data-v="${m.id}"]`);if(e)e.textContent=fmt(m.viewers)+' watching'}),1000);
 $$('[data-count]').forEach(el=>{const t=+el.dataset.count;let k=reduce?1:0;const iv=setInterval(()=>{k=Math.min(1,k+.04);el.textContent=fmt(t*k);if(k>=1)clearInterval(iv)},30)});
 const Q=FIGHTERS.filter(f=>f.quote);let qi=0;
-function q(d){qi=(qi+d+Q.length)%Q.length;const f=Q[qi];$('#quote').textContent='“'+f.quote+'”';$('#quoteWho').textContent=`${f.name}, ${f.age} · ${f.job} · ${f.cond} →`;$('#quoteWho').href='fighters.html#'+f.id}
+function q(d){qi=(qi+d+Q.length)%Q.length;const f=Q[qi];$('#quote').textContent='“'+f.quote+'”';$('#quoteWho').textContent=`${f.name}, ${f.age} · ${f.job} · ${f.cond} →`;$('#quoteWho').href='fighters.html#'+f.id;$('#qImg').src='images/fighters/'+f.id+'.svg';$('#qImg').alt='Illustrated portrait of '+f.name}
 q(0);$('#qPrev').onclick=()=>q(-1);$('#qNext').onclick=()=>q(1);let qt=setInterval(()=>q(1),6000);$('#qNext').addEventListener('click',()=>clearInterval(qt));
 }
 </script>

@@ -18,7 +18,7 @@ It is a plain HTML, CSS and JavaScript site with no build step. It works on phon
 - `family.html` family and billing · `news.html` news and replays · `terms.html` terms of service
 - `reflect.html` step out of the system, including a log of everything you clicked
 
-Shared files are in `assets/` (styles, script, favicon). Your clicks are only stored in your own browser.
+Shared files are in `assets/` (styles, script, favicon). Illustrations are hand-coded SVGs in `images/` (fighters, scenes, news, logos). Every person shown is fictional. Your clicks are only stored in your own browser.
 
 ## Download it to your computer
 

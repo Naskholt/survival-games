@@ -40,8 +40,8 @@ function render(){
   let L=FIGHTERS.filter(f=>(st==='all'||f.status===st)&&(!q||[f.name,f.city,f.job,f.cond,f.cat].join(' ').toLowerCase().includes(q)));
   L.sort((a,b)=>so==='health'?a.health-b.health:so==='wins'?b.w-a.w:so==='age'?a.age-b.age:so==='peak'?b.peak-a.peak:b.fans-a.fans);
   $('#count').textContent=`${L.length} fighter${L.length===1?'':'s'}`;
-  $('#list').innerHTML=L.length?L.map(f=>{const fol=S().follow.includes(f.id);return `<button class="card fcard" data-id="${f.id}">
-    <div class="top">${avatar(f)}<div style="flex:1"><h3>${f.name}</h3><span class="small">${f.age} · ${f.job} · ${f.city}</span></div>${fol?'<span class="pill a">Following</span>':''}</div>
+  $('#list').innerHTML=L.length?L.map(f=>{const fol=S().follow.includes(f.id);return `<button class="card fcard" data-id="${f.id}">${V.portrait(f)}
+    <div class="top"><div style="flex:1"><h3>${f.name}</h3><span class="small">${f.age} · ${f.job} · ${f.city}</span></div>${fol?'<span class="pill a">Following</span>':''}</div>
     <span class="status ${f.status}">${label[f.status]}</span>
     <p style="font-size:14px">${f.cond}</p>
     <div><div class="between small"><span>Health score</span><b style="color:${f.health<35?'var(--rd)':'var(--ink)'}">${f.health||'-'}</b></div><div class="meter thin"><i style="width:${f.health}%;background:${f.health<35?'var(--rd)':f.color}"></i></div></div>
@@ -53,7 +53,7 @@ function spark(f){const pts=[...Array(24)].map((_,i)=>{const base=f.status==='el
   const mx=Math.max(...pts,200),w=300,h=80;return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:80px" role="img" aria-label="Heart rate over the last 24 fights and training sessions"><polyline fill="none" stroke="${f.color}" stroke-width="2" points="${pts.map((p,i)=>`${i*w/23},${h-4-p/mx*(h-8)}`).join(' ')}"/><line x1="0" x2="${w}" y1="${h-4-180/mx*(h-8)}" y2="${h-4-180/mx*(h-8)}" stroke="#ff2e3b" stroke-dasharray="4 4" opacity=".6"/></svg>`}
 function open(id){const f=V.fighter(id);if(!f)return;const m=MATCHES.find(x=>x.a===f.id||x.b===f.id);
   const fol=()=>S().follow.includes(f.id);
-  dialog(f.name,`<div class="row" style="flex-wrap:nowrap;gap:14px">${avatar(f,1)}<div><span class="status ${f.status}">${label[f.status]}</span><p>${f.age} · ${f.job} · ${f.city}</p><p class="small">${f.cond} · ${f.kids?f.kids+' child'+(f.kids>1?'ren':''):'no children'} · ${f.tier}</p></div></div>
+  dialog(f.name,`<div class="row" style="flex-wrap:nowrap;gap:14px"><div style="width:120px;flex:none">${V.portrait(f)}</div><div><span class="status ${f.status}">${label[f.status]}</span><p>${f.age} · ${f.job} · ${f.city}</p><p class="small">${f.cond} · ${f.kids?f.kids+' child'+(f.kids>1?'ren':''):'no children'} · ${f.tier}</p></div></div>
    <blockquote style="margin:0;font-family:'Archivo Black',sans-serif;font-size:20px;line-height:1.15">“${esc(f.quote)}”</blockquote>
    <div class="stats"><div><b class="num">${f.w}-${f.l}</b><span>record</span></div><div><b class="num" style="color:${f.health<35?'var(--rd)':'var(--ink)'}">${f.health||'-'}</b><span>health score</span></div><div><b class="num rd">${f.peak||'-'}</b><span>peak bpm</span></div><div><b class="num ac">${big(f.fans)}</b><span>fans</span></div></div>
    <div><span class="tag mu">Heart rate history</span>${spark(f)}<p class="small">Dashed line: 180 bpm, where viewer numbers typically double.</p></div>

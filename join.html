@@ -114,6 +114,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:32px}
     <h2 style="font-size:clamp(38px,5vw,60px)">Your body, scored.</h2>
     <p class="mu">We analysed 14 months of data from your work wearable, pharmacy purchases and sick-day history. You did not need to do anything.</p>
     <div class="card"><div class="log" id="log"></div></div>
+    <div class="ph-wrap" style="aspect-ratio:16/10;border:1px solid var(--ln)"><img class="ph" src="images/scenes/scan.svg" alt="Illustration of a body scan with kidneys highlighted in red and a health score of 38 out of 100" loading="lazy" decoding="async" width="800" height="800" style="object-position:50% 40%"></div>
   </div>
   <div class="stack">
     <div class="card">
@@ -141,9 +142,9 @@ input[type=range]{width:100%;accent-color:var(--ac);height:32px}
   <div class="stack">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="pill">Opponent found</span><b class="num timer" id="timer">00:47</b></div>
     <div class="vs">
-      <div class="card fighter" style="border-color:var(--ac)"><span class="tag ac">You</span><h3>Daniel</h3><p class="small">34 · delivery rider<br>Kidney disease, stage 3</p><div class="meter"><i style="width:38%;background:var(--ac)"></i></div><div class="kv" style="border:0;padding:0"><span>Health 38</span><b class="ac">2.1x</b></div></div>
+      <div class="card fighter" style="border-color:var(--ac)"><div class="ph-wrap por"><img class="ph" src="images/fighters/daniel.svg" alt="Illustrated portrait of Daniel" width="400" height="400"></div><span class="tag ac">You</span><h3>Daniel</h3><p class="small">34 · delivery rider<br>Kidney disease, stage 3</p><div class="meter"><i style="width:38%;background:var(--ac)"></i></div><div class="kv" style="border:0;padding:0"><span>Health 38</span><b class="ac">2.1x</b></div></div>
       <b class="num mid">VS</b>
-      <div class="card fighter" style="border-color:var(--rd)"><span class="tag rd">Opponent</span><h3 id="oppName">Marta</h3><p class="small" id="oppInfo">41 · warehouse picker<br>Type 1 diabetes</p><div class="meter"><i id="oppBar" style="width:41%;background:var(--rd)"></i></div><div class="kv" style="border:0;padding:0"><span id="oppHealth">Health 41</span><b class="rd">1.7x</b></div></div>
+      <div class="card fighter" style="border-color:var(--rd)"><div class="ph-wrap por"><img class="ph" src="images/fighters/marta.svg" alt="Illustrated portrait of Marta" width="400" height="400"></div><span class="tag rd">Opponent</span><h3 id="oppName">Marta</h3><p class="small" id="oppInfo">41 · warehouse picker<br>Type 1 diabetes</p><div class="meter"><i id="oppBar" style="width:41%;background:var(--rd)"></i></div><div class="kv" style="border:0;padding:0"><span id="oppHealth">Health 41</span><b class="rd">1.7x</b></div></div>
     </div>
     <p class="small" id="matchWhy">Matched because your conditions, ages and family situations create the highest predicted audience retention.</p>
   </div>

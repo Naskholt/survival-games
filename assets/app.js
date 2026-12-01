@@ -50,7 +50,9 @@ const MATCHES=[
 const fighter=id=>FIGHTERS.find(f=>f.id===id);
 const match=id=>MATCHES.find(m=>m.id===id);
 const initials=f=>f.name.split(' ').map(x=>x[0]).join('').slice(0,2);
-const avatar=(f,lg)=>`<span class="av${lg?' lg':''}" style="background:${f.color}" aria-hidden="true">${initials(f)}</span>`;
+const avatar=(f,lg)=>`<span class="av${lg?' lg':''}" style="background:${f.color}" aria-hidden="true">${initials(f)}<img src="images/fighters/${f.id}.svg" alt="" loading="lazy" decoding="async" width="${lg?72:44}" height="${lg?72:44}" onerror="this.remove()"></span>`;
+const portrait=(f,cls)=>`<div class="ph-wrap ${cls||'por'}"><img class="ph" src="images/fighters/${f.id}.svg" alt="Illustrated portrait of ${f.name}" loading="lazy" decoding="async" width="400" height="400"></div>`;
+const img=(src,alt,cls)=>`<img class="${cls||'ph'}" src="images/${src}" alt="${alt||''}" loading="lazy" decoding="async" onerror="this.closest('.ph-wrap')?.classList.add('noimg');this.remove()">`;
 
 /* ---------- navigation ---------- */
 const PAGES=[
@@ -144,6 +146,6 @@ function chatLine(box,max,txt,who,cls){
 setInterval(()=>{$$('[data-chat]').forEach(b=>{if(!b.closest('[hidden]'))chatLine(b,4,pickOne(IDLE))})},1700);
 
 /* ---------- boot ---------- */
-window.V={$,$$,fmt,eur,big,rnd,pickOne,reduce,esc,S:()=>S,save,act,spend,credit,reset,FIGHTERS,MATCHES,fighter,match,avatar,initials,scene,anim,flash,chatLine,HANDLES,IDLE,toast,dialog,updWallet};
+window.V={$,$$,fmt,eur,big,rnd,pickOne,reduce,esc,S:()=>S,save,act,spend,credit,reset,FIGHTERS,MATCHES,fighter,match,avatar,img,portrait,initials,scene,anim,flash,chatLine,HANDLES,IDLE,toast,dialog,updWallet};
 buildChrome();updWallet(); /* app.js is loaded at the end of <body> */
 })();

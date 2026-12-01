@@ -20,6 +20,7 @@
   <div class="head"><div class="stack" style="gap:8px"><span class="tag rd"><span class="dot"></span> <span data-gwatch>3,412,880</span> watching right now</span><h1 class="h1">Watch hub</h1></div>
   <p class="small" style="max-width:26em">Free with ads. Ad-free from €4.99/mo. Every fight is real. Every vital sign is live.</p></div>
 
+  <div class="ph-wrap banner" style="margin-bottom:24px"><img class="ph" src="images/scenes/crowd.svg" alt="Illustration of a crowd seen from behind, holding up phones towards a giant live screen of two fighters" decoding="async" width="1600" height="700"><div class="caption"><span class="tag">Free with ads · <span data-gwatch>3,412,880</span> watching</span></div></div>
   <div class="cols wide">
     <a class="stack" href="stadium.html?m=m1" style="text-decoration:none;gap:10px">
       <div class="feed" id="feat"><div class="hud"><span class="pill"><span class="dot" style="background:#fff"></span>Live · Main event</span><span class="pill a" id="fRound">Round 2/5</span></div><div class="chatfloat" data-chat></div></div>
@@ -83,7 +84,7 @@ $('#channels').addEventListener('click',e=>{const b=e.target.closest('[data-r]')
 setInterval(()=>MATCHES.forEach(m=>{if(m.status!=='live')return;m.viewers+=Math.floor(rnd(100,1400));const e=$(`[data-v="${m.id}"]`);if(e)e.textContent=fmt(m.viewers)+' watching'}),1000);
 
 const CLIPS=[['Sven H. collapses in round 4','2.4M views','rd'],['Amara\'s 188 bpm comeback','1.9M views','ac'],['Leila wins it all, then sees the aftercare bill','1.6M views','ac'],['Crowd votes to continue at 204 bpm','1.1M views','rd'],['Mateo\'s kids react (sponsored)','870k views','mu']];
-$('#clips').innerHTML=CLIPS.map((c,i)=>`<a class="card tight between" href="news.html#replays" style="flex-wrap:nowrap"><span class="row" style="flex-wrap:nowrap;gap:12px"><span class="num ${c[2]}" style="font-size:26px">${String(i+1).padStart(2,'0')}</span><span>${c[0]}</span></span><span class="small" style="white-space:nowrap">${c[1]}</span></a>`).join('');
+$('#clips').innerHTML=CLIPS.map((c,i)=>`<a class="card tight between" href="news.html#replays" style="flex-wrap:nowrap"><span class="row" style="flex-wrap:nowrap;gap:12px"><span class="ph-wrap" style="width:72px;aspect-ratio:16/9;flex:none;border-radius:3px"><img class="ph" src="images/news/n${[3,0,2,3,4][i]}.svg" alt="" loading="lazy" width="800" height="450"></span><span class="num ${c[2]}" style="font-size:22px">${String(i+1).padStart(2,'0')}</span><span>${c[0]}</span></span><span class="small" style="white-space:nowrap">${c[1]}</span></a>`).join('');
 $('#top').innerHTML=[...FIGHTERS].sort((p,q)=>q.fans-p.fans).slice(0,5).map(f=>`<a class="kv" href="fighters.html#${f.id}" style="text-decoration:none;align-items:center"><span class="row" style="flex-wrap:nowrap">${avatar(f)}<span><b>${f.name}</b><br><span class="small">${f.cond}</span></span></span><b>${big(f.fans)}</b></a>`).join('');
 $('#adfree').onclick=()=>{if(spend(4.99,'Paid €4.99 to go ad-free')){toast('Ad-free activated. Fighters will still see the ads.');$('#adfree').disabled=true;$('#adfree').textContent='Ad-free active'}};
 }

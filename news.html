@@ -58,10 +58,10 @@ const NEWS=[
 const CATS=['All','Results','Business','Health','Opinion'];let C='All';
 $('#cats').innerHTML=CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===C}">${c}</button>`).join('');
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;C=b.dataset.c;$$('#cats .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));rn()});
-function rn(){$('#news').innerHTML=NEWS.map((n,i)=>[n,i]).filter(([n])=>C==='All'||n[0]===C).map(([n,i])=>`<button class="card art" data-n="${i}"><span class="tag ${n[0]==='Results'?'rd':n[0]==='Opinion'?'mu':'ac'}">${n[0]}</span><h3>${n[1]}</h3><p class="small">${n[2]}</p><span class="small" style="margin-top:auto;color:var(--ink)">Read →</span></button>`).join('')}
+function rn(){$('#news').innerHTML=NEWS.map((n,i)=>[n,i]).filter(([n])=>C==='All'||n[0]===C).map(([n,i])=>`<button class="card art" data-n="${i}"><div class="ph-wrap thumb"><img class="ph" src="images/news/n${i}.svg" alt="" loading="lazy" decoding="async" width="800" height="450"></div><span class="tag ${n[0]==='Results'?'rd':n[0]==='Opinion'?'mu':'ac'}">${n[0]}</span><h3>${n[1]}</h3><p class="small">${n[2]}</p><span class="small" style="margin-top:auto;color:var(--ink)">Read →</span></button>`).join('')}
 rn();
 $('#news').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=NEWS[+b.dataset.n],f=n[4]&&fighter(n[4]);
-  dialog(n[0],`<h2 class="h3">${n[1]}</h2><p class="small">${n[2]}</p><p>${n[3]}</p>${f?`<a class="card tight row" href="fighters.html#${f.id}" style="text-decoration:none">${avatar(f)}<span><b>${f.name}</b><br><span class="small">Open fighter profile →</span></span></a>`:''}<p class="small">VITA Newsroom is editorially independent and funded by VITA.AI.</p>`)});
+  dialog(n[0],`<div class="ph-wrap" style="aspect-ratio:16/9"><img class="ph" src="images/news/n${+b.dataset.n}.svg" alt="" width="800" height="450"></div><h2 class="h3">${n[1]}</h2><p class="small">${n[2]}</p><p>${n[3]}</p>${f?`<a class="card tight row" href="fighters.html#${f.id}" style="text-decoration:none">${avatar(f)}<span><b>${f.name}</b><br><span class="small">Open fighter profile →</span></span></a>`:''}<p class="small">VITA Newsroom is editorially independent and funded by VITA.AI.</p>`)});
 
 /* replays */
 const REP=[{a:'sven',b:'kofi',w:'b',ko:252,peak:204,title:'Sven H. vs Kofi A. · S07 W12'},{a:'amara',b:'priya',w:'a',ko:288,peak:188,title:'Amara O. vs Priya S. · S07 W13'},{a:'leila',b:'mateo',w:'a',ko:214,peak:197,title:'Leila T. vs Mateo V. · S06 final'}];
