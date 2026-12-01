@@ -16,9 +16,13 @@
 </head>
 <body data-page="bets">
 <style>
-.mkt{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
-.odd{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--sf2);border:1.5px solid var(--ln);border-radius:4px;padding:10px 12px;font-size:14px;text-align:left;min-height:48px}
-.odd b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;color:var(--ac);transition:color .3s}
+.mkt{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.odd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--sf2);border:1.5px solid var(--ln);border-radius:4px;padding:10px 10px 10px 12px;font-size:14px;line-height:1.35;text-align:left;min-height:52px}
+.odd b{font:700 16px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--ac);background:var(--bg);border:1px solid var(--ln);border-radius:3px;padding:7px 8px;min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums;transition:color .3s}
+.mkt.sp{grid-template-columns:minmax(0,1fr)}
+@media(min-width:480px){.mkt.sp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mkt.sp .odd{grid-template-columns:1fr;align-items:stretch;align-content:space-between;gap:10px}
+.mkt.sp .odd b{justify-self:start}
 .odd[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--sf2))}
 .odd.up b{color:#7dffb0}.odd.dn b{color:var(--rd)}
 .slip{position:sticky;top:110px}
@@ -63,7 +67,7 @@ function renderMarkets(){
    <div class="between">${m.status==='live'?`<span class="pill"><span class="dot" style="background:#fff"></span>Live · R${m.round}</span>`:`<span class="pill o">${m.time}</span>`}<a class="small" href="stadium.html?m=${m.id}">${m.status==='live'?'Watch':'Preview'} →</a></div>
    <div class="row" style="flex-wrap:nowrap">${avatar(a)}<b style="flex:1">${a.name}</b><span class="mu">vs</span><b style="flex:1;text-align:right">${b.name}</b>${avatar(b)}</div>
    <span class="tag mu">Winner</span><div class="mkt">${['a','b'].map(k=>btn(m.id+':'+k,(k==='a'?a:b).name)).join('')}</div>
-   <span class="tag mu">Specials</span><div class="mkt">${PROPS.map(p=>btn(m.id+':'+p[0],p[1])).join('')}</div></div>`}).join('');
+   <span class="tag mu">Specials</span><div class="mkt sp">${PROPS.map(p=>btn(m.id+':'+p[0],p[1])).join('')}</div></div>`}).join('');
 }
 function btn(key,t){return `<button class="odd" data-k="${key}" aria-pressed="${slip.includes(key)}"><span>${t}</span><b>${ODDS[key].toFixed(2)}</b></button>`}
 renderMarkets();
