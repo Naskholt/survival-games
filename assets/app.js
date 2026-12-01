@@ -115,8 +115,27 @@ function dialog(title,html,onOpen){
 
 /* ---------- arena scene ---------- */
 let sid=0;
-function scene(el,ca,cb){
-  ca=ca||'#d4ff3a';cb=cb||'#ff2e3b';const k='s'+(sid++);
+function fighterFig(who,cx,col,id,flip,k){
+  const c=`clip${who}${k}`;
+  return `<g class="fig" data-who="${who}"><g transform="translate(${cx} 0) scale(${flip} 1)">
+  <path d="M-14 286 L-36 348" stroke="#26262b" stroke-width="20" stroke-linecap="round"/><path d="M14 286 L40 348" stroke="#2e2e34" stroke-width="20" stroke-linecap="round"/>
+  <ellipse cx="-38" cy="350" rx="16" ry="7" fill="${col}"/><ellipse cx="44" cy="350" rx="16" ry="7" fill="${col}"/>
+  <path d="M-28 206 L-12 250 L20 226" fill="none" stroke="#2a2a30" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-36 198 Q0 186 36 198 L30 288 H-30 Z" fill="#1b1b1e"/>
+  <path d="M0 196 V282 M-20 200 L-16 284 M20 200 L16 284" stroke="${col}" stroke-opacity=".7" stroke-width="2.5"/>
+  <rect x="-31" y="272" width="62" height="10" rx="3" fill="${col}"/>
+  <circle cx="-30" cy="204" r="11" fill="${col}"/><circle cx="30" cy="204" r="11" fill="${col}"/>
+  <path d="M28 206 L58 236 L66 196" fill="none" stroke="#34343b" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="22" cy="224" r="12" fill="${col}"/><circle cx="66" cy="192" r="13" fill="${col}"/>
+  <rect x="-10" y="180" width="20" height="18" fill="#1b1b1e"/>
+  <clipPath id="${c}"><circle cx="0" cy="146" r="46"/></clipPath>
+  <circle cx="0" cy="146" r="48" fill="${col}"/>
+  <image href="images/fighters/${id}.svg" x="-83.5" y="62.5" width="167" height="167" clip-path="url(#${c})" preserveAspectRatio="xMidYMid slice"/>
+  <circle cx="0" cy="146" r="47" fill="none" stroke="${col}" stroke-width="3"/>
+  </g></g>`;
+}
+function scene(el,ca,cb,ia,ib){
+  ca=ca||'#d4ff3a';cb=cb||'#ff2e3b';ia=ia||'daniel';ib=ib||'marta';const k='s'+(sid++);
   el.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 600 375" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs><radialGradient id="gl${k}" cx="50%" cy="58%" r="70%"><stop offset="0" stop-color="#5a0d14"/><stop offset=".55" stop-color="#1d0709"/><stop offset="1" stop-color="#0b0b0c"/></radialGradient>
   <linearGradient id="ga${k}" x1="0" x2="1"><stop offset="0" stop-color="${ca}"/><stop offset="1" stop-color="${ca}" stop-opacity=".65"/></linearGradient>
@@ -126,8 +145,8 @@ function scene(el,ca,cb){
   ${[...Array(13)].map((_,i)=>`<line x1="300" y1="210" x2="${-300+i*100}" y2="375" stroke="#d4ff3a" stroke-opacity=".08"/>`).join('')}
   ${[...Array(40)].map((_,i)=>`<circle cx="${(i*47)%600}" cy="${40+((i*29)%90)}" r="${1+(i%3)}" fill="#f2f2f0" opacity="${.08+(i%5)*.04}"/>`).join('')}
   <ellipse cx="205" cy="352" rx="70" ry="10" fill="#000" opacity=".5"/><ellipse cx="400" cy="352" rx="74" ry="10" fill="#000" opacity=".5"/>
-  <g class="fig" data-who="a"><circle cx="205" cy="168" r="34" fill="url(#ga${k})"/><path d="M150 352 V258 a55 55 0 0 1 110 0 V352Z" fill="url(#ga${k})"/><rect x="186" y="160" width="40" height="10" rx="5" fill="#0b0b0c" opacity=".8"/></g>
-  <g class="fig" data-who="b"><circle cx="400" cy="160" r="36" fill="url(#gb${k})"/><path d="M342 352 V252 a58 58 0 0 1 116 0 V352Z" fill="url(#gb${k})"/><rect x="380" y="152" width="40" height="10" rx="5" fill="#0b0b0c" opacity=".8"/></g>
+  ${fighterFig('a',205,ca,ia,1,k)}
+  ${fighterFig('b',400,cb,ib,-1,k)}
   <text x="300" y="300" text-anchor="middle" font-family="Anton,Impact" font-size="44" fill="#f2f2f0">VS</text></svg>`);
 }
 function anim(root,who,cls){$$('.fig',root).forEach(g=>{if(g.dataset.who===who){g.classList.add(cls);setTimeout(()=>g.classList.remove(cls),170)}})}

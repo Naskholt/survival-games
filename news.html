@@ -67,7 +67,7 @@ $('#news').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(
 const REP=[{a:'sven',b:'kofi',w:'b',ko:252,peak:204,title:'Sven H. vs Kofi A. · S07 W12'},{a:'amara',b:'priya',w:'a',ko:288,peak:188,title:'Amara O. vs Priya S. · S07 W13'},{a:'leila',b:'mateo',w:'a',ko:214,peak:197,title:'Leila T. vs Mateo V. · S06 final'}];
 let R,t=0,playing=false,feed=$('#rFeed');
 function hp(x,side){/* deterministic HP curve */const r=R,loser=r.w==='a'?'b':'a',p=Math.min(1,x/r.ko);if(side===loser)return Math.max(0,100-p*100-Math.sin(x/9)*4*(1-p));return Math.max(8,100-p*62+Math.sin(x/7)*5)}
-function load(i){R=REP[i];const A=fighter(R.a),B=fighter(R.b);feed.querySelector('svg')?.remove();scene(feed,A.color,B.color);
+function load(i){R=REP[i];const A=fighter(R.a),B=fighter(R.b);feed.querySelector('svg')?.remove();scene(feed,A.color,B.color,A.id,B.id);
   $('#rA').textContent=A.name.toUpperCase();$('#rA').style.color=A.color;$('#rAb').style.background=A.color;$('#rB').textContent=B.name.toUpperCase();$('#rB').style.color=B.color;$('#rBh').style.color=B.color;$('#rBb').style.background=B.color;
   $('#scrub').max=R.ko;t=0;$('#rTag').textContent='Replay · '+R.title;
   const mk=[[Math.round(R.ko*.35),'Round 2','a'],[Math.round(R.ko*.78),'Peak '+R.peak+' bpm',''],[R.ko,'KO','']];

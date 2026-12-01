@@ -105,7 +105,7 @@ $('#aName').textContent=A.name.toUpperCase();$('#bName').textContent=B.name.toUp
 $('#aName').style.color=A.color;$('#aBar').style.background=A.color;$('#bName').style.color=B.color;$('#bBar').style.background=B.color;$('#bHp').style.color=B.color;
 $('#sHrA').textContent=A.name+' heart rate';$('#sHrB').textContent=B.name+' heart rate';$('#sStake').textContent=M.stake;
 $('#otherMatches').innerHTML=MATCHES.filter(m=>m.id!==M.id).slice(0,4).map(m=>`<a class="chip" style="text-decoration:none" href="stadium.html?m=${m.id}">${m.status==='live'?'● ':''}${fighter(m.a).name.split(' ')[0]} vs ${fighter(m.b).name.split(' ')[0]}</a>`).join('');
-const arena=$('#arena');scene(arena,A.color,B.color);
+const arena=$('#arena');scene(arena,A.color,B.color,A.id,B.id);
 
 /* target picker */
 let T='b';
