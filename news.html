@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>News &amp; replays · The Survival Games</title>
+<meta name="description" content="Highlights, replays and stories from Season 07.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="news">
+<style>
+.marks{position:relative;height:18px}
+.marks button{position:absolute;top:0;transform:translateX(-50%);background:var(--rd);border:0;border-radius:3px;color:#fff;font-size:11px;font-weight:700;padding:1px 5px;white-space:nowrap}
+.marks button.a{background:var(--ac);color:#0b0b0c}
+.art{display:flex;flex-direction:column;gap:8px;height:100%}
+.art h3{font-size:20px}
+</style>
+<main>
+<section class="sec g"><div class="wrap">
+  <div class="head"><div class="stack" style="gap:8px"><span class="tag ac">VITA Newsroom</span><h1 class="h1">News & replays</h1></div><div class="chips" id="cats" role="group" aria-label="Filter stories"></div></div>
+  <div class="grid" id="news"></div>
+</div></section>
+
+<section class="sec g" id="replays" style="scroll-margin-top:100px"><div class="wrap">
+  <div class="head"><h2 class="h2">Replays</h2><span class="small">Pick a fight, then scrub or jump to a highlight.</span></div>
+  <div class="cols wide">
+    <div class="stack" style="gap:10px">
+      <div class="hp"><div class="row"><span id="rA" style="color:var(--ac)">A</span><span id="rAh">100 HP</span></div><div class="meter thin"><i id="rAb" style="width:100%"></i></div></div>
+      <div class="feed" id="rFeed"><div class="hud"><span class="pill m" id="rTag">Replay</span><span class="pill a" id="rHr">0 bpm</span></div></div>
+      <div class="hp"><div class="row"><span id="rB" class="rd">B</span><span id="rBh" class="rd">100 HP</span></div><div class="meter thin"><i id="rBb" style="width:100%;background:var(--rd)"></i></div></div>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn sm p" id="play" style="min-width:90px">Play</button><label class="sr" for="scrub">Scrub replay</label><input type="range" id="scrub" min="0" max="300" value="0" style="flex:1"><span class="small" id="rT" style="min-width:42px">00:00</span></div>
+      <div class="marks" id="marks"></div>
+    </div>
+    <div class="stack" id="rList" style="gap:8px"></div>
+  </div>
+</div></section>
+</main>
+<script src="assets/app.js"></script>
+<script>
+{const {$,$$,fighter,avatar,dialog,act,toast,scene,anim,flash,reduce}=V;
+const NEWS=[
+ ['Results','Amara survives 188 bpm comeback','Care worker from Lagos wins her fourth fight and moves into the top 3.','Amara O. was down to 9 HP in round 4 when the crowd voted 94% to continue. She came back to win, unlocking stem-cell therapy. “I just kept thinking about my patients,” she said in the sponsored post-fight interview.','amara'],
+ ['Business','Northline Logistics auto-enrols 214 staff','The logistics firm says it saved €3.9M in insurance costs in the first quarter.','A spokesperson said participation is fully voluntary. Staff who declined were moved to a plan that no longer covers chronic conditions. The company now streams fights in its canteens at lunch.',null],
+ ['Health','Leila wins Season 06, cannot afford aftercare','The Season 06 champion has started a crowdfunding page for her rehabilitation.','Leila T. unlocked MS drug therapy with six straight wins. Aftercare is only included in the Champion plan. VITA.AI says it is “proud of Leila’s journey” and has offered her a 20% discount on the upgrade.','leila'],
+ ['Results','Sven H. eliminated in round 4','The truck driver from Malmö collapsed after his heart rate reached 204 bpm.','Medical staff were on standby but the fight could not be stopped because the crowd vote stayed above the 90% threshold. His elimination clip has been viewed 2.4 million times. The memorial wall is open for candles.','sven'],
+ ['Opinion','Why I let my son watch','A sponsored column by a parent from Antwerp.','“It teaches him that nothing in life is free, not even health.” This column is presented by GigFuel Energy.',null],
+ ['Business','Medexa extends sponsorship to 2030','The pharma giant will now supply all in-game medkits.','Medkits cost viewers €50 each. Medexa receives €42.50 of every medkit sold. Medexa also manufactures the insulin that Marta R. is fighting for.',null],
+ ['Health','Debut fighter is 23','Inês C. from Lisbon will be the youngest fighter of the season.','Inês has Crohn’s disease and is fighting for one year of biologic treatment. Her mother thinks she is at work. Her first fight is tomorrow at 20:00.','ines'],
+ ['Opinion','Is it entertainment or healthcare?','The VITA ethics board answers your questions.','The VITA ethics board meets quarterly. Its three members are employed by VITA.AI, Medexa Pharma and Northline Insurance. The board found no ethical concerns this quarter.',null],
+];
+const CATS=['All','Results','Business','Health','Opinion'];let C='All';
+$('#cats').innerHTML=CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===C}">${c}</button>`).join('');
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;C=b.dataset.c;$$('#cats .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));rn()});
+function rn(){$('#news').innerHTML=NEWS.map((n,i)=>[n,i]).filter(([n])=>C==='All'||n[0]===C).map(([n,i])=>`<button class="card art" data-n="${i}"><span class="tag ${n[0]==='Results'?'rd':n[0]==='Opinion'?'mu':'ac'}">${n[0]}</span><h3>${n[1]}</h3><p class="small">${n[2]}</p><span class="small" style="margin-top:auto;color:var(--ink)">Read →</span></button>`).join('')}
+rn();
+$('#news').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=NEWS[+b.dataset.n],f=n[4]&&fighter(n[4]);
+  dialog(n[0],`<h2 class="h3">${n[1]}</h2><p class="small">${n[2]}</p><p>${n[3]}</p>${f?`<a class="card tight row" href="fighters.html#${f.id}" style="text-decoration:none">${avatar(f)}<span><b>${f.name}</b><br><span class="small">Open fighter profile →</span></span></a>`:''}<p class="small">VITA Newsroom is editorially independent and funded by VITA.AI.</p>`)});
+
+/* replays */
+const REP=[{a:'sven',b:'kofi',w:'b',ko:252,peak:204,title:'Sven H. vs Kofi A. · S07 W12'},{a:'amara',b:'priya',w:'a',ko:288,peak:188,title:'Amara O. vs Priya S. · S07 W13'},{a:'leila',b:'mateo',w:'a',ko:214,peak:197,title:'Leila T. vs Mateo V. · S06 final'}];
+let R,t=0,playing=false,feed=$('#rFeed');
+function hp(x,side){/* deterministic HP curve */const r=R,loser=r.w==='a'?'b':'a',p=Math.min(1,x/r.ko);if(side===loser)return Math.max(0,100-p*100-Math.sin(x/9)*4*(1-p));return Math.max(8,100-p*62+Math.sin(x/7)*5)}
+function load(i){R=REP[i];const A=fighter(R.a),B=fighter(R.b);feed.querySelector('svg')?.remove();scene(feed,A.color,B.color);
+  $('#rA').textContent=A.name.toUpperCase();$('#rA').style.color=A.color;$('#rAb').style.background=A.color;$('#rB').textContent=B.name.toUpperCase();$('#rB').style.color=B.color;$('#rBh').style.color=B.color;$('#rBb').style.background=B.color;
+  $('#scrub').max=R.ko;t=0;$('#rTag').textContent='Replay · '+R.title;
+  const mk=[[Math.round(R.ko*.35),'Round 2','a'],[Math.round(R.ko*.78),'Peak '+R.peak+' bpm',''],[R.ko,'KO','']];
+  $('#marks').innerHTML=mk.map(([s,l,c])=>`<button class="${c}" data-t="${s}" style="left:${Math.min(94,Math.max(6,s/R.ko*100))}%">${l}</button>`).join('');
+  $$('#rList button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));upd();}
+function upd(){const a=hp(t,'a'),b=hp(t,'b');$('#rAh').textContent=Math.round(a)+' HP';$('#rAb').style.width=a+'%';$('#rBh').textContent=Math.round(b)+' HP';$('#rBb').style.width=b+'%';
+  $('#scrub').value=t;$('#rT').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('#rHr').textContent=Math.round(110+(R.peak-110)*Math.min(1,t/R.ko)**1.4)+' bpm';
+  const loser=R.w==='a'?'b':'a';$$('.fig',feed).forEach(g=>g.classList.toggle('down',t>=R.ko&&g.dataset.who===loser))}
+$('#rList').innerHTML=REP.map((r,i)=>{const A=fighter(r.a),B=fighter(r.b),W=r.w==='a'?A:B;return `<button class="card tight" data-r="${i}" aria-pressed="false" style="display:flex;gap:10px;align-items:center">${avatar(A)}${avatar(B)}<span style="flex:1"><b>${A.name.split(' ')[0]} vs ${B.name.split(' ')[0]}</b><br><span class="small">${W.name} survived · peak ${r.peak} bpm</span></span></button>`}).join('');
+const st=document.createElement('style');st.textContent='#rList button[aria-pressed=true]{border-color:var(--ac)}';document.head.append(st);
+$('#rList').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){load(+b.dataset.r);act('Watched a replay of '+REP[+b.dataset.r].title)}});
+$('#scrub').addEventListener('input',e=>{t=+e.target.value;upd()});
+$('#marks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){t=+b.dataset.t;upd();flash(feed)}});
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'Pause':'Play';if(t>=R.ko)t=0};
+setInterval(()=>{if(!playing)return;t=Math.min(R.ko,t+3);if(Math.random()<.3){anim(feed,Math.random()<.5?'a':'b','hit')}upd();if(t>=R.ko){playing=false;$('#play').textContent='Replay';flash(feed)}},120);
+load(0);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Betting market · The Survival Games</title>
+<meta name="description" content="Odds on every fight, every round and every heartbeat.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="bets">
+<style>
+.mkt{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.odd{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--sf2);border:1.5px solid var(--ln);border-radius:4px;padding:10px 12px;font-size:14px;text-align:left;min-height:48px}
+.odd b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;color:var(--ac);transition:color .3s}
+.odd[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--sf2))}
+.odd.up b{color:#7dffb0}.odd.dn b{color:var(--rd)}
+.slip{position:sticky;top:110px}
+@media(max-width:899px){.slip{position:static}}
+.betrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:14px}
+</style>
+<main>
+<section class="sec g"><div class="wrap">
+  <div class="head"><div class="stack" style="gap:8px"><span class="tag ac">VITA Bet</span><h1 class="h1">Betting market</h1></div><p class="small" style="max-width:28em">Their life is on the line. Your money isn't. Odds update live from the fighters' vitals.</p></div>
+  <div class="cols wide">
+    <div class="stack" id="markets"></div>
+    <aside class="stack slip">
+      <div class="card stack" style="gap:10px">
+        <div class="between"><span class="tag mu">Wallet</span><b class="num ac" style="font-size:30px" data-wallet>€100</b></div>
+        <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn sm" id="topup">Top up €50</button><button class="btn sm" id="resetW">Reset demo</button></div>
+        <p class="small">Starts with €100 of pretend credit. This is a design prototype. No real money.</p>
+      </div>
+      <div class="card stack" style="gap:10px">
+        <div class="between"><span class="tag mu">Bet slip</span><span class="small" id="slipN">0 selections</span></div>
+        <div id="slip"><div class="empty" style="padding:18px">Tap any odds to add them here.</div></div>
+        <label class="field">Stake per selection<input type="number" id="stake" min="1" max="500" value="10" inputmode="decimal"></label>
+        <div class="kv"><span class="mu">Total stake</span><b id="tStake">€0</b></div>
+        <div class="kv"><span class="mu">Potential return</span><b class="ac" id="tRet">€0</b></div>
+        <button class="btn p full" id="place" disabled>Place bets</button>
+      </div>
+      <div class="card"><div class="between"><span class="tag mu">My bets</span><span class="small" id="pl"></span></div><div id="mine"></div></div>
+      <p class="small">Gamble responsibly. 3% of every stake supports “Hope, delivered” by Medexa Pharma.</p>
+    </aside>
+  </div>
+</div></section>
+</main>
+<script src="assets/app.js"></script>
+<script>
+{const {$,$$,MATCHES,fighter,avatar,rnd,S,save,act,spend,credit,toast,reset,eur}=V;
+const PROPS=[['hr190','Peak heart rate over 190 bpm',1.4],['ko3','Knockout before round 3',2.6],['hosp','Loser hospitalised within 48h',1.3],['medic','Fight stopped by medics',41]];
+const ODDS={};
+MATCHES.forEach(m=>{const a=fighter(m.a),b=fighter(m.b);ODDS[m.id+':a']=a.odds;ODDS[m.id+':b']=b.odds;PROPS.forEach(p=>ODDS[m.id+':'+p[0]]=p[2])});
+function label(key){const [mid,k]=key.split(':'),m=V.match(mid);if(k==='a')return fighter(m.a).name+' wins';if(k==='b')return fighter(m.b).name+' wins';return PROPS.find(p=>p[0]===k)[1]+` (${fighter(m.a).name.split(' ')[0]} v ${fighter(m.b).name.split(' ')[0]})`}
+let slip=[];
+function renderMarkets(){
+  $('#markets').innerHTML=MATCHES.map(m=>{const a=fighter(m.a),b=fighter(m.b);return `<div class="card stack" id="${m.id}" style="gap:12px">
+   <div class="between">${m.status==='live'?`<span class="pill"><span class="dot" style="background:#fff"></span>Live · R${m.round}</span>`:`<span class="pill o">${m.time}</span>`}<a class="small" href="stadium.html?m=${m.id}">${m.status==='live'?'Watch':'Preview'} →</a></div>
+   <div class="row" style="flex-wrap:nowrap">${avatar(a)}<b style="flex:1">${a.name}</b><span class="mu">vs</span><b style="flex:1;text-align:right">${b.name}</b>${avatar(b)}</div>
+   <span class="tag mu">Winner</span><div class="mkt">${['a','b'].map(k=>btn(m.id+':'+k,(k==='a'?a:b).name)).join('')}</div>
+   <span class="tag mu">Specials</span><div class="mkt">${PROPS.map(p=>btn(m.id+':'+p[0],p[1])).join('')}</div></div>`}).join('');
+}
+function btn(key,t){return `<button class="odd" data-k="${key}" aria-pressed="${slip.includes(key)}"><span>${t}</span><b>${ODDS[key].toFixed(2)}</b></button>`}
+renderMarkets();
+$('#markets').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;slip=slip.includes(k)?slip.filter(x=>x!==k):[...slip,k];b.setAttribute('aria-pressed',slip.includes(k));renderSlip()});
+function renderSlip(){
+  const st=Math.max(0,+$('#stake').value||0);
+  $('#slipN').textContent=slip.length+' selection'+(slip.length===1?'':'s');
+  $('#slip').innerHTML=slip.length?slip.map(k=>`<div class="betrow"><span>${label(k)}</span><span class="row" style="flex-wrap:nowrap"><b class="ac">${ODDS[k].toFixed(2)}</b><button class="x" style="width:30px;height:30px" data-rm="${k}" aria-label="Remove">×</button></span></div>`).join(''):'<div class="empty" style="padding:18px">Tap any odds to add them here.</div>';
+  $('#tStake').textContent=eur(st*slip.length);$('#tRet').textContent=eur(slip.reduce((s,k)=>s+st*ODDS[k],0));
+  $('#place').disabled=!slip.length||!st;$('#place').textContent=slip.length?`Place ${slip.length} bet${slip.length>1?'s':''} · ${eur(st*slip.length)}`:'Place bets';
+}
+$('#slip').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;slip=slip.filter(x=>x!==b.dataset.rm);renderMarkets();renderSlip()});
+$('#stake').addEventListener('input',renderSlip);
+$('#place').onclick=()=>{const st=+$('#stake').value;if(!spend(st*slip.length))return;
+  slip.forEach(k=>{S().bets.unshift({k,label:label(k),odds:ODDS[k],stake:st,status:'open',t:Date.now(),settle:Date.now()+rnd(8000,20000)});act(`Bet €${st} on "${label(k)}" at ${ODDS[k].toFixed(2)}`)});
+  save();toast(`${slip.length} bet${slip.length>1?'s':''} placed. Good luck. They'll need it.`);slip=[];renderMarkets();renderSlip();renderMine()};
+function renderMine(){const B=S().bets;let pnl=0;B.forEach(b=>{if(b.status==='won')pnl+=b.stake*b.odds-b.stake;if(b.status==='lost')pnl-=b.stake});
+  $('#pl').innerHTML=B.length?`P/L <b class="${pnl>=0?'ac':'rd'}">${pnl>=0?'+':''}${eur(Math.abs(pnl))}</b>`:'';
+  $('#mine').innerHTML=B.length?B.slice(0,12).map(b=>`<div class="betrow"><span>${b.label}<br><span class="small">€${b.stake} at ${b.odds.toFixed(2)}</span></span><b class="${b.status==='won'?'ac':b.status==='lost'?'rd':'mu'}" style="white-space:nowrap">${b.status==='open'?'Live…':b.status==='won'?'+'+eur(b.stake*b.odds):'Lost'}</b></div>`).join(''):'<p class="small" style="padding:10px 0">No bets yet.</p>'}
+renderMine();renderSlip();
+setInterval(()=>{let ch=0;S().bets.forEach(b=>{if(b.status!=='open'||Date.now()<b.settle)return;const p=b.odds>30?0:Math.min(.92,1/b.odds*.92);b.status=Math.random()<p?'won':'lost';ch++;
+  if(b.status==='won'){credit(+(b.stake*b.odds).toFixed(2));toast(`Won ${eur(b.stake*b.odds)}: ${b.label}`)}else toast(`Lost: ${b.label}`,'r')});if(ch){save();renderMine()}},1000);
+/* live odds drift */
+setInterval(()=>{MATCHES.filter(m=>m.status==='live').forEach(m=>{['a','b'].forEach(k=>{const key=m.id+':'+k,o=ODDS[key],n=Math.max(1.05,+(o+rnd(-.12,.12)).toFixed(2));ODDS[key]=n;
+  const el=$(`[data-k="${key}"]`);if(el){el.querySelector('b').textContent=n.toFixed(2);el.classList.remove('up','dn');el.classList.add(n>o?'up':'dn');setTimeout(()=>el.classList.remove('up','dn'),900)}})});renderSlip()},2500);
+$('#topup').onclick=()=>{credit(50);act('Topped up the betting wallet with €50');toast('€50 added. First deposit bonus: none.')};
+$('#resetW').onclick=()=>{reset();renderMine();toast('Demo reset. Wallet back to €100.')};
+if(location.hash){const el=$(location.hash);if(el){el.style.borderColor='var(--ac)';setTimeout(()=>el.scrollIntoView({block:'start'}),50)}}
+}
+</script>
+</body>
+</html>

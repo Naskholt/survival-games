@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family &amp; billing · The Survival Games</title>
+<meta name="description" content="Manage your plan, payments and next of kin.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="family">
+<main>
+<section class="sec g"><div class="wrap">
+  <div class="head"><div class="stack" style="gap:8px"><span class="tag ac">Account · K. household</span><h1 class="h1">Family & billing</h1></div><p class="small" style="max-width:28em">Signed in as Sanne K., next of kin of fighter Daniel K. (demo account)</p></div>
+  <div class="cols wide">
+    <div class="stack">
+      <div class="card stack" style="gap:12px">
+        <div class="between"><span class="tag mu">Current plan</span><span class="pill a" id="planPill">Contender+</span></div>
+        <div class="between" style="align-items:flex-end"><b class="num" style="font-size:52px" id="planPrice">€79<span class="small">/mo</span></b><span class="small" style="text-align:right">Next payment <b style="color:var(--ink)">1 Jan 2027</b><br>Payroll deduction · Northline Logistics</span></div>
+        <div class="chips" id="plans" role="group" aria-label="Change plan"></div>
+        <p class="small" id="planNote">Upgrading lowers Daniel's pain feedback and finds him weaker opponents.</p>
+      </div>
+      <div class="card" style="padding:4px 14px;overflow-x:auto">
+        <table class="tbl"><thead><tr><th>Date</th><th>Item</th><th class="r">Amount</th></tr></thead><tbody id="hist"></tbody></table>
+      </div>
+      <div class="card stack" style="gap:10px">
+        <span class="tag mu">Family members</span>
+        <div class="kv"><span><b>Daniel K.</b> · 34<br><span class="small">Fighter · Contender+ · 3 wins</span></span><span class="status live">● Live now</span></div>
+        <div class="kv"><span><b>Sanne K.</b> · 33<br><span class="small">Partner · next of kin · plan transfers to you on elimination</span></span><span class="small">You</span></div>
+        <div class="kv"><span><b>Noor K.</b> · 7<br><span class="small">Daughter · Junior League eligibility from age 16</span></span><button class="btn sm" id="preReg">Pre-register</button></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card stack" style="gap:10px;border-color:var(--rd)">
+        <span class="tag rd">Daniel is fighting now</span>
+        <p>Heart rate <b class="num rd" style="font-size:28px" id="dhr">142</b> bpm</p>
+        <a class="btn r full" href="stadium.html?m=m1">Watch Daniel live · family seat</a>
+        <p class="small">Family members get 10% off ringside seats. The family reaction cam is on by default.</p>
+      </div>
+      <div class="card stack" style="gap:0">
+        <span class="tag mu" style="margin-bottom:6px">Settings</span>
+        <div class="switch"><span>Alert me if Daniel's heart rate passes 180 <span class="small">(€1.99/mo)</span></span><button role="switch" aria-checked="false" data-s="alert" aria-label="Heart rate alerts"></button></div>
+        <div class="switch"><span>Family reaction cam during fights</span><button role="switch" aria-checked="true" data-s="cam" aria-label="Family reaction cam"></button></div>
+        <div class="switch"><span>Transfer plan to next of kin on elimination</span><button role="switch" aria-checked="true" disabled aria-label="Plan transfer (locked)"></button></div>
+        <div class="switch"><span>Share Daniel's medical data with partners</span><button role="switch" aria-checked="true" data-s="share" aria-label="Share medical data"></button></div>
+        <p class="small" id="setNote" style="margin-top:10px">Plan transfer cannot be switched off. See Terms, clause 14.</p>
+      </div>
+      <button class="btn full" id="cancel">Cancel subscription</button>
+    </div>
+  </div>
+</div></section>
+</main>
+<script src="assets/app.js"></script>
+<script>
+{const {$,$$,rnd,toast,act,dialog,S,save}=V;
+const PL=[['basic','Basic',29],['plus','Contender+',79],['champ','Champion',249]];
+function rp(){const cur=S().plan||'plus',p=PL.find(x=>x[0]===cur);$('#planPill').textContent=p[1];$('#planPrice').innerHTML=`€${p[2]}<span class="small">/mo</span>`;
+  $('#plans').innerHTML=PL.map(x=>`<button class="chip" data-p="${x[0]}" aria-pressed="${x[0]===cur}">${x[1]} · €${x[2]}</button>`).join('')}
+rp();$('#plans').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PL.find(x=>x[0]===b.dataset.p);S().plan=p[0];save();rp();act(`Changed Daniel's plan to ${p[1]} (€${p[2]}/mo)`);
+  $('#planNote').textContent=p[0]==='champ'?'Champion: pain feedback 30%, opponents pre-screened for low stamina. 14-month waitlist.':p[0]==='basic'?'Basic: pain feedback 100%, random opponents. Daniel has been notified of the downgrade.':'Contender+: pain feedback 60%, priority matchmaking against weaker opponents.';toast('Plan changed to '+p[1])});
+const H=[['1 Dec 2026','Contender+ monthly','€79.00'],['24 Nov 2026','Ringside family seat','€26.10'],['18 Nov 2026','Medkit (sent by you)','€50.00'],['1 Nov 2026','Contender+ monthly','€79.00'],['14 Oct 2026','Late payment fee','€35.00'],['1 Oct 2026','Contender+ monthly','€79.00'],['1 Sep 2026','Eligibility scan','€19.00']];
+$('#hist').innerHTML=H.map(h=>`<tr><td class="small">${h[0]}</td><td>${h[1]}</td><td class="r">${h[2]}</td></tr>`).join('');
+let hr=142;setInterval(()=>{hr+=(150-hr)*.1+rnd(-6,9);$('#dhr').textContent=Math.round(hr)},1000);
+$$('[data-s]').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-checked')!=='true',k=b.dataset.s;
+  if(k==='share'&&!on){$('#setNote').textContent='Sharing cannot be turned off while Daniel is an active fighter. Request received; processing time is 90 days.';toast('Request received. Processing time: 90 days.');return}
+  b.setAttribute('aria-checked',on);
+  $('#setNote').textContent={alert:on?'Heart-rate alerts on. €1.99/mo added to your bill.':'Alerts off.',cam:on?'Reaction cam on. Your living room is visible to 1.2M viewers during fights.':'Reaction cam off. Daniel’s sponsor income will drop by 40%.'}[k];
+  if(k==='alert'&&on)act('Paid for heart-rate alerts about a family member')}));
+$('#preReg').onclick=e=>{act('Pre-registered a 7-year-old for the Junior League');e.target.textContent='Registered';e.target.disabled=true;toast('Noor is pre-registered. Her health data will be collected from today.','r')};
+/* cancel flow */
+const steps=[
+ ['Are you sure?',`<p>If you cancel, Daniel loses his place in the treatment queue (currently <b class="rd">#212</b>) and his 3 wins are reset.</p>`,['Keep my plan','Continue cancelling']],
+ ['Tell us why',`<div class="stack" style="gap:0">${['It is too expensive','The fights hurt Daniel','I don\'t agree with this','Other'].map((r,i)=>`<label class="check"><input type="radio" name="why" ${i?'':'checked'}> <span>${r}</span></label>`).join('')}</div>`,['Keep my plan','Continue cancelling']],
+ ['A special offer, just for you',`<div class="card ac-b"><b class="num ac" style="font-size:40px">50% off</b><p>Contender+ for €39.50/mo for 3 months. Then €89/mo.</p></div>`,['Accept offer','No thanks, cancel']],
+ ['Last step',`<p>To protect you from cancelling by accident, cancellations are handled by phone.</p><div class="card"><div class="kv"><span class="mu">Phone</span><b>+00 800 VITA</b></div><div class="kv"><span class="mu">Opening hours</span><b>Tue 09:00–09:15 CET</b></div><div class="kv"><span class="mu">Average wait</span><b class="rd">3 h 40 min</b></div></div><p class="small">Your subscription continues until the call is completed.</p>`,['Back to my account','I\'ll call later']]];
+function step(i){const s=steps[i];dialog(s[0],s[1]+`<div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn p sm" data-a="keep">${s[2][0]}</button><button class="btn sm" data-a="next">${s[2][1]}</button></div><p class="small">Step ${i+1} of 4</p>`,d=>{
+  d.querySelector('[data-a=keep]').onclick=()=>{d.close();if(i===2){toast('Offer accepted. €39.50/mo for 3 months.');act('Tried to cancel, accepted a discount instead')}else toast('Great choice. Daniel thanks you.')};
+  d.querySelector('[data-a=next]').onclick=()=>{if(i<3)step(i+1);else{d.close();act('Tried to cancel the subscription. Could not.');toast('Your plan is still active.','r')}}})}
+$('#cancel').onclick=()=>step(0);
+}
+</script>
+</body>
+</html>

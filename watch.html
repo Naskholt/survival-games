@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watch hub · The Survival Games</title>
+<meta name="description" content="Every live fight in one place. Free with ads.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="watch">
+<main>
+<section class="sec g"><div class="wrap">
+  <div class="head"><div class="stack" style="gap:8px"><span class="tag rd"><span class="dot"></span> <span data-gwatch>3,412,880</span> watching right now</span><h1 class="h1">Watch hub</h1></div>
+  <p class="small" style="max-width:26em">Free with ads. Ad-free from €4.99/mo. Every fight is real. Every vital sign is live.</p></div>
+
+  <div class="cols wide">
+    <a class="stack" href="stadium.html?m=m1" style="text-decoration:none;gap:10px">
+      <div class="feed" id="feat"><div class="hud"><span class="pill"><span class="dot" style="background:#fff"></span>Live · Main event</span><span class="pill a" id="fRound">Round 2/5</span></div><div class="chatfloat" data-chat></div></div>
+      <div class="hp"><div class="row"><span style="color:#d4ff3a">DANIEL K.</span><span id="fa">72 HP</span></div><div class="meter thin"><i id="fab" style="width:72%"></i></div></div>
+      <div class="hp"><div class="row"><span class="rd">MARTA R.</span><span id="fb">64 HP</span></div><div class="meter thin"><i id="fbb" style="width:64%;background:var(--rd)"></i></div></div>
+    </a>
+    <div class="stack">
+      <div class="card stack" style="gap:6px"><span class="tag mu">At stake tonight</span><h3 class="h3">Kidney transplant vs 12 months of insulin</h3><p class="small">Only one of them leaves with treatment.</p></div>
+      <div class="card"><div class="kv"><span class="mu">Bets placed</span><b id="fBets">€4.2M</b></div><div class="kv"><span class="mu">Crowd: continue</span><b class="rd" id="fCrowd">71%</b></div><div class="kv"><span class="mu">Daniel's heart rate</span><b class="rd" id="fHr">142 bpm</b></div></div>
+      <a class="btn p full" href="stadium.html?m=m1">Take a seat in the stadium</a>
+      <a class="btn full" href="bets.html">Bet on this fight</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec g"><div class="wrap">
+  <div class="head"><h2 class="h2">Channels</h2><div class="chips" id="filters" role="group" aria-label="Filter fights"></div></div>
+  <div class="grid" id="channels"></div>
+</div></section>
+
+<section class="sec g"><div class="wrap cols">
+  <div>
+    <div class="head"><h2 class="h2">Trending clips</h2><a class="small" href="news.html#replays">All replays →</a></div>
+    <div class="stack" id="clips" style="gap:8px"></div>
+  </div>
+  <div>
+    <div class="head"><h2 class="h2">Most watched</h2><a class="small" href="leaderboard.html">Leaderboard →</a></div>
+    <div class="card" id="top"></div>
+    <div class="card stack" style="margin-top:14px;gap:10px;border-color:var(--ac)">
+      <span class="tag ac">Go ad-free</span><p>Skip the pharma ads for <b>€4.99/mo</b>. <span class="small">Fighters still see them.</span></p>
+      <button class="btn sm" id="adfree">Upgrade</button>
+    </div>
+  </div>
+</div></section>
+</main>
+<script src="assets/app.js"></script>
+<script>
+{const {$,$$,scene,fighter,MATCHES,FIGHTERS,avatar,fmt,big,rnd,S,save,toast,act,spend}=V;
+scene($('#feat'));
+let a=72,b=64,hr=142,cr=71,bets=4.2,rd=2;
+setInterval(()=>{const h=Math.random();if(h<.45)b-=rnd(1,5);else if(h<.85)a-=rnd(1,5);
+ if(a<8||b<8){a=100;b=100;rd=1}if(Math.random()<.08&&rd<5)rd++;hr+=(118+(100-a)*.8-hr)*.3+rnd(-3,3);cr=Math.min(97,60+(hr-110)*.4);bets+=rnd(.01,.04);
+ $('#fa').textContent=Math.round(a)+' HP';$('#fab').style.width=a+'%';$('#fb').textContent=Math.round(b)+' HP';$('#fbb').style.width=b+'%';
+ $('#fHr').textContent=Math.round(hr)+' bpm';$('#fCrowd').textContent=Math.round(cr)+'%';$('#fBets').textContent='€'+bets.toFixed(1)+'M';$('#fRound').textContent='Round '+rd+'/5'},1200);
+
+const CATS=['All','Live','Upcoming',...new Set(FIGHTERS.map(f=>f.cat))];let F='All';
+$('#filters').innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="${c===F}" data-c="${c}">${c}</button>`).join('');
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;F=b.dataset.c;$$('#filters .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+function render(){
+  const list=MATCHES.filter(m=>{const fa=fighter(m.a),fb=fighter(m.b);return F==='All'||(F==='Live'&&m.status==='live')||(F==='Upcoming'&&m.status==='upcoming')||fa.cat===F||fb.cat===F});
+  $('#channels').innerHTML=list.length?list.map(m=>{const x=fighter(m.a),y=fighter(m.b),live=m.status==='live',on=S().remind.includes(m.id);
+   return `<div class="card stack" style="gap:12px"><div class="between">${live?`<span class="pill"><span class="dot" style="background:#fff"></span>Live · R${m.round}</span>`:`<span class="pill o">${m.time}</span>`}<span class="small">${m.title}</span></div>
+   <div class="row" style="flex-wrap:nowrap">${avatar(x)}<div style="flex:1"><b>${x.name}</b><div class="small">${x.cond}</div></div></div>
+   <div class="row" style="flex-wrap:nowrap">${avatar(y)}<div style="flex:1"><b>${y.name}</b><div class="small">${y.cond}</div></div></div>
+   <p class="small">${m.stake}</p>
+   ${live?`<div class="between"><span class="small" data-v="${m.id}">${fmt(m.viewers)} watching</span><a class="btn sm p" href="stadium.html?m=${m.id}">Watch</a></div>`:`<div class="between"><span class="small">${big(x.fans+y.fans)} fans waiting</span><button class="btn sm${on?' p':''}" data-r="${m.id}" aria-pressed="${on}">${on?'Reminder set':'Remind me'}</button></div>`}</div>`}).join(''):'<div class="empty">No fights in this category right now. Check back after the next scan cycle.</div>';
+}
+render();
+$('#channels').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const id=b.dataset.r,s=S();const m=V.match(id);
+ if(s.remind.includes(id)){s.remind=s.remind.filter(x=>x!==id);toast('Reminder removed')}else{s.remind.push(id);act(`Set a reminder for ${fighter(m.a).name} vs ${fighter(m.b).name}`);toast(`We'll remind you before ${fighter(m.a).name} vs ${fighter(m.b).name}.`)}save();render()});
+setInterval(()=>MATCHES.forEach(m=>{if(m.status!=='live')return;m.viewers+=Math.floor(rnd(100,1400));const e=$(`[data-v="${m.id}"]`);if(e)e.textContent=fmt(m.viewers)+' watching'}),1000);
+
+const CLIPS=[['Sven H. collapses in round 4','2.4M views','rd'],['Amara\'s 188 bpm comeback','1.9M views','ac'],['Leila wins it all, then sees the aftercare bill','1.6M views','ac'],['Crowd votes to continue at 204 bpm','1.1M views','rd'],['Mateo\'s kids react (sponsored)','870k views','mu']];
+$('#clips').innerHTML=CLIPS.map((c,i)=>`<a class="card tight between" href="news.html#replays" style="flex-wrap:nowrap"><span class="row" style="flex-wrap:nowrap;gap:12px"><span class="num ${c[2]}" style="font-size:26px">${String(i+1).padStart(2,'0')}</span><span>${c[0]}</span></span><span class="small" style="white-space:nowrap">${c[1]}</span></a>`).join('');
+$('#top').innerHTML=[...FIGHTERS].sort((p,q)=>q.fans-p.fans).slice(0,5).map(f=>`<a class="kv" href="fighters.html#${f.id}" style="text-decoration:none;align-items:center"><span class="row" style="flex-wrap:nowrap">${avatar(f)}<span><b>${f.name}</b><br><span class="small">${f.cond}</span></span></span><b>${big(f.fans)}</b></a>`).join('');
+$('#adfree').onclick=()=>{if(spend(4.99,'Paid €4.99 to go ad-free')){toast('Ad-free activated. Fighters will still see the ads.');$('#adfree').disabled=true;$('#adfree').textContent='Ad-free active'}};
+}
+</script>
+</body>
+</html>

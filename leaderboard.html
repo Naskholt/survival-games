@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leaderboard · The Survival Games</title>
+<meta name="description" content="Season 07 standings, most watched fighters and the memorial wall.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="leaderboard">
+<main>
+<section class="sec g"><div class="wrap">
+  <div class="head"><div class="stack" style="gap:8px"><span class="tag ac">Season 07 · week 14</span><h1 class="h1">Leaderboard</h1></div><p class="small" style="max-width:28em">Top 3 at season end receive lifetime treatment. Bottom 3 are removed from the public queue.</p></div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" aria-selected="true" data-tab="standings">Standings</button>
+    <button role="tab" aria-selected="false" data-tab="watched">Most watched</button>
+    <button role="tab" aria-selected="false" data-tab="heart">Highest heart rate</button>
+    <button role="tab" aria-selected="false" data-tab="memorial">Memorial</button>
+  </div>
+  <div id="panel"></div>
+</div></section>
+</main>
+<script src="assets/app.js"></script>
+<script>
+{const {$,$$,FIGHTERS,avatar,big,fmt}=V;
+const pts=f=>f.w*3+Math.round(f.fans/100000);
+let tab='standings',sortK='pts',dir='desc';
+const COLS={standings:[['#',null],['Fighter','name'],['Record','w','hide-s'],['Fans','fans','hide-s'],['Health','health','hide-s'],['Points','pts']],
+ watched:[['#',null],['Fighter','name'],['Condition','cond','hide-s'],['Fans','fans']],
+ heart:[['#',null],['Fighter','name'],['Status','status','hide-s'],['Peak bpm','peak']]};
+const DEF={standings:'pts',watched:'fans',heart:'peak'};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;sortK=DEF[tab];dir='desc';$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render()});
+function val(f,k){return k==='pts'?pts(f):f[k]}
+function render(){
+  if(tab==='memorial'){const L=FIGHTERS.filter(f=>f.status==='eliminated');
+    $('#panel').innerHTML=`<div class="cols"><div class="stack">${L.map(f=>`<a class="card stack" href="fighters.html#${f.id}" style="gap:8px;border-color:#3a3a40"><div class="row">${avatar(f)}<div><h3 class="h3" style="color:var(--mu)">${f.name}</h3><span class="small">${f.age} · ${f.job} · ${f.city}</span></div></div><p style="font-style:italic">“${f.quote}”</p><p class="small">${f.cond}. Fought for: ${f.prize}. Peak heart rate ${f.peak} bpm. ${big(f.fans)} fans.</p></a>`).join('')}</div>
+    <div class="card stack" style="gap:10px"><span class="tag mu">In memory</span><p>Every eliminated fighter is honoured here, forever.</p><p class="small">The memorial wall is presented by <b>FinalRest Funeral Plans</b>. Elimination highlight reels remain available to sponsors.</p><button class="btn sm" id="candle">Light a candle · €1</button><p class="small" id="cn">4,812 candles lit this week</p></div></div>`;
+    $('#candle').onclick=()=>{if(V.spend(1,'Lit a €1 candle on the memorial wall')){$('#cn').textContent='4,813 candles lit this week. €0.85 of your euro went to FinalRest.';$('#candle').disabled=true}};return}
+  let L=[...FIGHTERS];if(tab==='heart')L=L.filter(f=>f.peak);
+  L.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);const c=typeof x==='string'?x.localeCompare(y):x-y;return dir==='asc'?c:-c});
+  const cols=COLS[tab];
+  $('#panel').innerHTML=`<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="tbl"><thead><tr>${cols.map(([t,k,c])=>`<th class="${c||''} ${['Fans','Points','Peak bpm','Health'].includes(t)?'r':''}">${k?`<button data-k="${k}" ${k===sortK?`data-dir="${dir}"`:''}>${t}</button>`:t}</th>`).join('')}</tr></thead><tbody>
+  ${L.map((f,i)=>`<tr class="click" data-id="${f.id}" tabindex="0"><td class="num" style="font-size:20px;color:${i<3?'var(--ac)':i>=L.length-3&&tab==='standings'?'var(--rd)':'var(--mu)'}">${i+1}</td><td><span class="row" style="flex-wrap:nowrap">${avatar(f)}<span><b>${f.name}</b><br><span class="status ${f.status}">${f.status}</span></span></span></td>
+  ${tab==='standings'?`<td class="hide-s">${f.w}W · ${f.l}L</td><td class="hide-s r">${big(f.fans)}</td><td class="hide-s r" style="color:${f.health<35?'var(--rd)':''}">${f.health||'-'}</td><td class="r num" style="font-size:22px">${pts(f)}</td>`:''}
+  ${tab==='watched'?`<td class="hide-s small">${f.cond}</td><td class="r num" style="font-size:22px">${big(f.fans)}</td>`:''}
+  ${tab==='heart'?`<td class="hide-s"><span class="status ${f.status}">${f.status}</span></td><td class="r num rd" style="font-size:22px">${f.peak}</td>`:''}</tr>`).join('')}</tbody></table></div>
+  <p class="small" style="margin-top:12px">${tab==='standings'?'Points: 3 per win plus 1 per 100k fans. Popularity counts as much as survival.':tab==='heart'?'Fights over 190 bpm earn a 2x revenue bonus for VITA.AI.':'Fans are counted across VITA, clips and sponsor channels.'} Tap a row to open the fighter.</p>`;
+}
+$('#panel').addEventListener('click',e=>{const h=e.target.closest('[data-k]');if(h){const k=h.dataset.k;if(k===sortK)dir=dir==='asc'?'desc':'asc';else{sortK=k;dir=k==='name'?'asc':'desc'}render();return}
+  const r=e.target.closest('tr[data-id]');if(r)location.href='fighters.html#'+r.dataset.id});
+$('#panel').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-id]');if(r&&e.key==='Enter')location.href='fighters.html#'+r.dataset.id});
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Employers &amp; insurers · The Survival Games</title>
+<meta name="description" content="Turn sick days into content. VITA for Business.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="employers">
+<main>
+<section class="sec g"><div class="wrap">
+  <div class="head"><div class="stack" style="gap:8px"><span class="tag ac">VITA for Business</span><h1 class="h1">Turn sick days into content.</h1></div><p class="small" style="max-width:28em">Demo dashboard for a fictional client. Every employee ID and number is invented.</p></div>
+  <div class="tabs" role="tablist" id="tabs"><button role="tab" aria-selected="true" data-t="emp">Employer view</button><button role="tab" aria-selected="false" data-t="ins">Insurer view</button></div>
+
+  <div id="emp">
+    <div class="stats" style="margin-bottom:16px"><div><b class="num">2,400</b><span>employees · Northline Logistics</span></div><div><b class="num rd" id="atRisk">312</b><span>flagged at risk</span></div><div><b class="num ac" id="enrN">0</b><span>enrolled in the Games</span></div><div><b class="num ac" id="saved">€0</b><span>insurance cost avoided / yr</span></div></div>
+    <div class="cols wide">
+      <div class="card" style="padding:4px 10px;overflow-x:auto">
+        <table class="tbl"><thead><tr><th>Employee</th><th class="hide-s">Role</th><th class="r">Health</th><th class="hide-s r">Sick days</th><th class="r">Enrol</th></tr></thead><tbody id="staff"></tbody></table>
+      </div>
+      <div class="stack">
+        <div class="card stack" style="gap:10px">
+          <span class="tag mu">Bulk actions</span>
+          <button class="btn r full" id="auto">Auto-enrol bottom 10%</button>
+          <button class="btn full" id="clear">Un-enrol everyone</button>
+          <p class="small">Enrolled staff keep working full shifts. Fights are scheduled outside working hours.</p>
+        </div>
+        <div class="card"><div class="kv"><span class="mu">Productivity recovered</span><b class="ac" id="prod">+0%</b></div><div class="kv"><span class="mu">Your content revenue share</span><b class="ac" id="share">€0</b></div><div class="kv"><span class="mu">Staff who said no</span><b>Not tracked</b></div></div>
+        <div class="card stack" style="gap:6px;border-color:var(--rd)"><span class="tag rd">Compliance note</span><p class="small">Enrolment is voluntary. Employees who decline are moved to the standard insurance plan, which no longer covers chronic conditions.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ins" hidden>
+    <div class="stats" style="margin-bottom:16px"><div><b class="num ac">€1.9B</b><span>claims avoided this year</span></div><div><b class="num rd" id="redir">48,211</b><span>claims redirected to the Games</span></div><div><b class="num">0.6%</b><span>of fighters cost us anything</span></div></div>
+    <div class="cols">
+      <div class="card"><span class="tag mu">Claims paid vs redirected, 2026</span><div class="bars" id="bars" style="margin-bottom:24px"></div><p class="small">Green: redirected to the Games. Red: paid out.</p></div>
+      <div class="card stack" style="gap:0">
+        <span class="tag mu" style="margin-bottom:6px">Policy settings</span>
+        <div class="switch"><span>Redirect claims over €50,000 to the Games</span><button role="switch" aria-checked="true" data-p="redir" aria-label="Redirect claims over €50,000"></button></div>
+        <div class="switch"><span>Require a VITA health score at renewal</span><button role="switch" aria-checked="true" data-p="score" aria-label="Require VITA score"></button></div>
+        <div class="switch"><span>Raise premiums for eliminated fighters' families</span><button role="switch" aria-checked="false" data-p="fam" aria-label="Raise family premiums"></button></div>
+        <div class="switch"><span>Cover aftercare for winners</span><button role="switch" aria-checked="false" disabled aria-label="Cover aftercare (locked)"></button></div>
+        <p class="small" id="polNote" style="margin-top:10px">Aftercare cover is locked: not profitable at current win rates.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+</main>
+<script src="assets/app.js"></script>
+<script>
+{const {$,$$,fmt,eur,rnd,act,toast}=V;
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('#emp').hidden=b.dataset.t!=='emp';$('#ins').hidden=b.dataset.t!=='ins'});
+const ROLES=['Picker','Driver','Loader','Sorter','Forklift op.','Night picker','Dispatcher','Cleaner'];
+const staff=[...Array(14)].map((_,i)=>({id:'NL-'+(40210+i*37),role:ROLES[i%ROLES.length],health:Math.round(rnd(22,78)),sick:Math.round(rnd(0,24)),on:false})).sort((a,b)=>a.health-b.health);
+function render(){
+  $('#staff').innerHTML=staff.map((s,i)=>`<tr><td><b>${s.id}</b>${s.health<35?'<br><span class="status live">at risk</span>':''}</td><td class="hide-s">${s.role}</td><td class="r num" style="font-size:20px;color:${s.health<35?'var(--rd)':s.health<50?'var(--ink)':'var(--ac)'}">${s.health}</td><td class="hide-s r">${s.sick}</td><td class="r"><span class="switch" style="border:0;padding:0;justify-content:flex-end"><button role="switch" aria-checked="${s.on}" data-i="${i}" aria-label="Enrol ${s.id}"></button></span></td></tr>`).join('');
+  const n=staff.filter(s=>s.on).length,tot=Math.round(n*171.4);
+  $('#enrN').textContent=fmt(tot);$('#saved').textContent=eur(tot*18400);$('#prod').textContent='+'+(n*1.7).toFixed(1)+'%';$('#share').textContent=eur(tot*420);
+}
+render();
+$('#staff').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const s=staff[+b.dataset.i];s.on=!s.on;if(s.on)act(`Enrolled employee ${s.id} (health ${s.health}) in the Games`);render()});
+$('#auto').onclick=()=>{staff.forEach((s,i)=>s.on=i<Math.ceil(staff.length*.3));act('Auto-enrolled the bottom 10% of a workforce');render();toast('214 employees enrolled. They have been notified by push message.','r')};
+$('#clear').onclick=()=>{staff.forEach(s=>s.on=false);render();toast('All un-enrolled. Insurance costs restored.')};
+const M=['J','F','M','A','M','J','J','A','S','O','N','D'];
+$('#bars').innerHTML=M.map((m,i)=>{const r=20+i*5+rnd(-3,3),p=Math.max(5,55-i*4.4+rnd(-3,3)),k=100/Math.max(100,r+p);return `<div style="height:100%;background:none;display:flex;flex-direction:column;justify-content:flex-end;border-radius:0"><i style="display:block;height:${r*k}%;background:var(--ac);border-radius:3px 3px 0 0"></i><i style="display:block;height:${p*k}%;background:var(--rd)"></i><span>${m}</span></div>`}).join('');
+let rd=48211;setInterval(()=>{rd+=Math.random()<.4?1:0;$('#redir').textContent=fmt(rd)},900);
+$$('#ins [data-p]').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);
+  const txt={redir:on?'Claims over €50,000 now go to the Games.':'Redirect off. Projected loss: €412M. Your board has been notified.',score:on?'VITA score required at renewal.':'Score no longer required. Risk team alerted.',fam:on?'Family premiums up 38%. Projected gain €61M.':'Family premiums unchanged.'}[b.dataset.p];
+  $('#polNote').textContent=txt;act('Changed insurer policy: '+txt)}));
+}
+</script>
+</body>
+</html>

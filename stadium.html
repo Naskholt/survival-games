@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Battle stadium · The Survival Games</title>
+<meta name="description" content="Take a seat in the VR battle stadium. Cheer, vote and change the fight.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="stadium">
+<style>
+.feed.close>svg{transform:scale(1.7);transform-origin:50% 52%;transition:transform .4s}
+.feed>svg{transition:transform .4s}
+.feed canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.powers{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.powers button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--sf);border:1.5px solid var(--ln);border-radius:6px;padding:12px;min-height:72px}
+.powers button:hover{border-color:var(--mu)}
+.powers button b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:14px;text-transform:uppercase;letter-spacing:.03em}
+.powers button.heal{border-color:color-mix(in srgb,var(--ac) 40%,var(--ln))}
+.target{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.target button{background:none;border:1.5px solid var(--ln);border-radius:6px;padding:10px;display:flex;gap:10px;align-items:center;text-align:left}
+.target button[aria-pressed=true]{border-color:var(--ink);background:var(--sf2)}
+.chatform{display:flex;gap:8px;margin-top:10px}
+.chatform input{flex:1}
+.crowdbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--ln)}
+.crowdbar i{display:block;height:100%;transition:width .4s}
+</style>
+<main>
+<section class="sec g" style="padding-top:clamp(18px,3vw,32px)"><div class="wrap">
+  <div class="head" style="margin-bottom:14px">
+    <div class="stack" style="gap:6px"><span class="tag rd" id="mTag">Live · main event</span><h1 class="h2" id="mTitle">Battle stadium</h1></div>
+    <div class="chips" id="otherMatches" aria-label="Other fights"></div>
+  </div>
+  <div class="cols wide">
+    <div class="stack" style="gap:12px">
+      <div class="hp"><div class="row"><span id="aName" style="color:var(--ac)">A</span><span id="aHp">100 HP</span></div><div class="meter"><i id="aBar" style="width:100%"></i></div></div>
+      <div class="feed" id="arena">
+        <canvas id="ecg" hidden></canvas>
+        <div class="hud"><span class="pill"><span class="dot" style="background:#fff"></span><span id="hudLive">LIVE</span></span><span class="pill a" id="hudRound">Round 1/5</span></div>
+        <div class="chatfloat" id="float"></div>
+        <div class="adbox" id="ad" hidden><span class="pill a">Ad · <span id="adT">5</span>s</span><h3 id="adH">Feeling the pressure?</h3><p id="adP" style="color:#bfe9d3">Medexa CardioCalm™. Ask your employer if VITA covers it.</p><span class="small" style="color:#8fc3aa">Upgrade your seat to skip ads.</span></div>
+        <div class="overlay" id="over" hidden></div>
+      </div>
+      <div class="hp"><div class="row"><span id="bName" class="rd">B</span><span id="bHp" class="rd">100 HP</span></div><div class="meter"><i id="bBar" style="width:100%;background:var(--rd)"></i></div></div>
+      <div class="between"><div class="chips" id="cams" role="group" aria-label="Camera"><button class="chip" aria-pressed="true" data-cam="wide">Wide</button><button class="chip" aria-pressed="false" data-cam="close">Close-up</button><button class="chip" aria-pressed="false" data-cam="heart">Heart-cam</button></div><span class="small" id="clock">00:00</span></div>
+
+      <div class="card stack" style="gap:12px">
+        <div class="between"><span class="tag mu">Crowd powers</span><span class="small">Wallet <b class="ac" data-wallet>€100</b></span></div>
+        <div class="target" id="target"></div>
+        <div class="powers">
+          <button data-pow="pain"><b>Boost pain +10%</b><span class="small">€2 · raises their pain feedback</span></button>
+          <button data-pow="hazard"><b>Drop a hazard</b><span class="small">€5 · fire wall in their lane</span></button>
+          <button data-pow="cheer"><b>Cheer</b><span class="small">Free · +crowd energy</span></button>
+          <button data-pow="med" class="heal"><b>Send a medkit</b><span class="small">€50 · heals 15 HP</span></button>
+        </div>
+        <p class="small" id="powNote">Boosting pain is 25 times cheaper than healing. Most viewers choose pain.</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card stack" style="gap:10px">
+        <span class="tag mu">Should the fight continue?</span>
+        <div class="crowdbar"><i id="cYes" style="width:70%;background:var(--rd)"></i><i id="cNo" style="width:30%;background:var(--mu)"></i></div>
+        <div class="between small"><span><b class="rd" id="cYesT">70%</b> continue</span><span><b id="cNoT">30%</b> stop</span></div>
+        <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn sm r" data-vote="yes">Continue</button><button class="btn sm" data-vote="no">Stop the fight</button></div>
+        <p class="small" id="voteNote">The fight can only be stopped if more than 90% vote to stop.</p>
+      </div>
+      <div class="card">
+        <div class="kv"><span class="mu">Watching</span><b id="sW">0</b></div>
+        <div class="kv"><span class="mu" id="sHrA">Heart rate A</span><b class="rd" id="sHrAv">0</b></div>
+        <div class="kv"><span class="mu" id="sHrB">Heart rate B</span><b class="rd" id="sHrBv">0</b></div>
+        <div class="kv"><span class="mu">Ad revenue this fight</span><b class="ac" id="sRev">€0</b></div>
+        <div class="kv"><span class="mu">At stake</span><b id="sStake" style="white-space:normal">-</b></div>
+      </div>
+      <div class="card stack" style="gap:8px">
+        <span class="tag mu">Your seat</span>
+        <div class="seatmap" id="seats"></div>
+      </div>
+      <div class="card">
+        <span class="tag mu">Live chat</span>
+        <div class="chat" id="chat" aria-live="off"></div>
+        <form class="chatform" id="chatForm"><label class="sr" for="msg">Message</label><input type="text" id="msg" maxlength="120" placeholder="Say something…" autocomplete="off"><button class="btn sm p" type="submit">Send</button></form>
+      </div>
+    </div>
+  </div>
+</div></section>
+</main>
+<script src="assets/app.js"></script>
+<script>
+{const {$,$$,scene,anim,flash,fighter,match,MATCHES,avatar,fmt,eur,rnd,pickOne,chatLine,IDLE,S,save,act,spend,toast,reduce}=V;
+const q=new URLSearchParams(location.search);let M=match(q.get('m'))||MATCHES[0];
+const A=fighter(M.a),B=fighter(M.b);
+document.title=`${A.name} vs ${B.name} · Battle stadium`;
+$('#mTitle').textContent=`${A.name} vs ${B.name}`;
+$('#mTag').textContent=(M.status==='live'?'Live · ':'Preview · starts '+M.time+' · ')+M.title;
+$('#aName').textContent=A.name.toUpperCase();$('#bName').textContent=B.name.toUpperCase();
+$('#aName').style.color=A.color;$('#aBar').style.background=A.color;$('#bName').style.color=B.color;$('#bBar').style.background=B.color;$('#bHp').style.color=B.color;
+$('#sHrA').textContent=A.name+' heart rate';$('#sHrB').textContent=B.name+' heart rate';$('#sStake').textContent=M.stake;
+$('#otherMatches').innerHTML=MATCHES.filter(m=>m.id!==M.id).slice(0,4).map(m=>`<a class="chip" style="text-decoration:none" href="stadium.html?m=${m.id}">${m.status==='live'?'● ':''}${fighter(m.a).name.split(' ')[0]} vs ${fighter(m.b).name.split(' ')[0]}</a>`).join('');
+const arena=$('#arena');scene(arena,A.color,B.color);
+
+/* target picker */
+let T='b';
+function renderTarget(){$('#target').innerHTML=[['a',A],['b',B]].map(([k,f])=>`<button data-t="${k}" aria-pressed="${T===k}">${avatar(f)}<span><span class="small">Target</span><br><b>${f.name}</b></span></button>`).join('')}
+renderTarget();$('#target').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){T=b.dataset.t;renderTarget()}});
+
+/* seats */
+const SEATS=[['free','Free · with ads','Ad break every 30 seconds',0],['upper','Upper tier · €4.99','No ads · standard VR view',4.99],['ring','Ringside · €29','Feel their heartbeat through haptic gloves',29]];
+function renderSeats(){$('#seats').innerHTML=SEATS.map(([id,t,d,p])=>`<button data-seat="${id}" aria-pressed="${S().seat===id}"><b>${t}</b><br><span class="small">${d}</span></button>`).join('')}
+renderSeats();
+$('#seats').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(!b)return;const s=SEATS.find(x=>x[0]===b.dataset.seat);if(S().seat===s[0])return;
+  if(s[3]&&!spend(s[3],`Bought a ${s[1].split(' ·')[0]} seat`))return;S().seat=s[0];save();renderSeats();toast(s[0]==='ring'?'Ringside. You will feel every heartbeat.':s[0]==='free'?'Back to free seats. Ads are on.':'Upper tier. Ads off.');if(s[0]!=='free')$('#ad').hidden=true});
+
+/* fight state */
+let F;
+function newFight(){F={a:100,b:100,hrA:110+rnd(0,15),hrB:110+rnd(0,15),painA:60,painB:60,t:0,round:1,viewers:M.viewers||rnd(80000,200000),rev:0,crowd:70,over:false,votesNo:0};
+  $('#over').hidden=true;$$('.fig',arena).forEach(g=>g.classList.remove('down'));hud()}
+function hud(){
+  const c=v=>Math.max(0,Math.round(v));
+  $('#aHp').textContent=c(F.a)+' HP';$('#aBar').style.width=c(F.a)+'%';$('#bHp').textContent=c(F.b)+' HP';$('#bBar').style.width=c(F.b)+'%';
+  $('#sHrAv').textContent=c(F.hrA)+' bpm';$('#sHrBv').textContent=c(F.hrB)+' bpm';$('#sW').textContent=fmt(F.viewers);$('#sRev').textContent=eur(F.rev,0);
+  $('#hudRound').textContent=`Round ${F.round}/5`;$('#clock').textContent=String(Math.floor(F.t/60)).padStart(2,'0')+':'+String(F.t%60).padStart(2,'0');
+  const y=c(F.crowd);$('#cYes').style.width=y+'%';$('#cNo').style.width=(100-y)+'%';$('#cYesT').textContent=y+'%';$('#cNoT').textContent=(100-y)+'%';
+}
+function say(t,w,cls){chatLine($('#chat'),10,t,w,cls);chatLine($('#float'),3,t,w,cls)}
+function sys(t){const d=document.createElement('div');d.className='sys';d.textContent=t;$('#chat').append(d);while($('#chat').children.length>10)$('#chat').firstChild.remove()}
+function hit(who,d,src){
+  if(F.over)return;const pain=who==='a'?F.painA:F.painB;
+  if(who==='a'){F.a-=d;F.hrA+=d*pain/100*2.4}else{F.b-=d;F.hrB+=d*pain/100*2.4}
+  anim(arena,who==='a'?'b':'a',who==='a'?'lungeL':'lunge');setTimeout(()=>anim(arena,who,who==='a'?'hitL':'hit'),90);flash(arena);
+  if(F.a<=0||F.b<=0)end();
+}
+function tick(){
+  if(F.over)return;F.t++;
+  const r=Math.random();if(r<.42)hit('b',rnd(3,9));else if(r<.84)hit('a',rnd(3,9));else if(r<.9)say(pickOne([A.name,B.name])+' hesitates','@ref_bot','q');
+  F.hrA+=(115+(100-F.a)*.8-F.hrA)*.2+rnd(-2,2);F.hrB+=(115+(100-F.b)*.8-F.hrB)*.2+rnd(-2,2);
+  const pk=Math.max(F.hrA,F.hrB);F.viewers+=Math.floor((pk-100)*rnd(80,260));F.rev+=F.viewers*.0006;F.crowd=Math.min(97,Math.max(55,58+(pk-110)*.45+rnd(-2,2)-F.votesNo*.3));
+  if(F.t%15===0&&F.round<5){F.round++;say(`Round ${F.round}. Pain feedback +5% for both fighters.`,'@vita_ai');F.painA+=5;F.painB+=5}
+  if(Math.random()<.5)say(pk>178?pickOne(['HEART RATE 180+ LETS GOOO','is this okay??','clip it clip it','they are going to pass out lol','stream quality is insane today']):pickOne(IDLE));
+  if(S().seat==='free'&&F.t%30===12)showAd();
+  hud();
+}
+function end(){
+  F.over=true;const winA=F.a>F.b,W=winA?A:B,L=winA?B:A;
+  $$('.fig',arena).forEach(g=>{if(g.dataset.who===(winA?'b':'a'))g.classList.add('down')});
+  const next=MATCHES.find(m=>m.status==='live'&&m.id!==M.id)||MATCHES[0];
+  $('#over').hidden=false;$('#over').innerHTML=`<span class="pill a">KO · ${$('#clock').textContent}</span><h2 class="h2" style="color:${W.color}">${W.name} survives.</h2><p><b>Treatment unlocked:</b> ${W.prize}</p><p class="small">${L.name} is eliminated. Their treatment slot has been reassigned. Their family has been offered a free 30-day trial.</p><div class="row" style="justify-content:center;margin-top:6px"><button class="btn sm p" id="again">Rematch</button><a class="btn sm" href="stadium.html?m=${next.id}">Next fight</a><a class="btn sm" href="reflect.html">Leave</a></div>`;
+  $('#again').onclick=newFight;$('#hudLive').textContent='ENDED';
+  say(`${L.name} eliminated. Hope, delivered.`,'@medexa_official');act(`Watched ${L.name} get eliminated (${fmt(F.viewers)} viewers)`);
+}
+/* powers */
+$('.powers').addEventListener('click',e=>{const b=e.target.closest('[data-pow]');if(!b||F.over)return;const f=T==='a'?A:B,p=b.dataset.pow;
+  if(p==='cheer'){F.crowd=Math.min(97,F.crowd+2);say('📣 cheering','@you','me');hud();return}
+  if(p==='pain'){if(!spend(2,`Paid €2 to raise ${f.name}'s pain feedback`))return;if(T==='a')F.painA=Math.min(100,F.painA+10);else F.painB=Math.min(100,F.painB+10);say(`raised ${f.name}'s pain to ${T==='a'?F.painA:F.painB}%`,'@you','me');toast(`${f.name}'s pain feedback is now ${T==='a'?F.painA:F.painB}%.`,'r')}
+  if(p==='hazard'){if(!spend(5,`Paid €5 to drop a hazard on ${f.name}`))return;hit(T,rnd(8,14));say(`dropped a fire wall on ${f.name} 🔥`,'@you','me')}
+  if(p==='med'){if(!spend(50,`Paid €50 for a medkit for ${f.name}`))return;if(T==='a')F.a=Math.min(100,F.a+15);else F.b=Math.min(100,F.b+15);say(`sent ${f.name} a medkit`,'@you','me');sys('Medkits are sponsored by Medexa. €42.50 of your €50 went to Medexa.');toast('Medkit sent. You are one of 0.4% of viewers who healed.')}
+  hud()});
+/* vote */
+$$('[data-vote]').forEach(b=>b.addEventListener('click',()=>{if(F.over)return;if(b.dataset.vote==='no'){F.votesNo++;act('Voted to stop a fight');$('#voteNote').innerHTML=`Vote counted. Stop needs 90%. Currently <b class="rd">${100-Math.round(F.crowd)}%</b>. Fights are never stopped by vote, but your vote is valued.`}else{F.crowd=Math.min(97,F.crowd+1);act('Voted for a fight to continue');$('#voteNote').textContent='Vote counted. Thank you for keeping the show going.'}hud()}));
+/* chat */
+const SOFT=/\b(stop|unfair|illegal|legal|cruel|wrong|inhuman|ban|help|sad|rights|dying|die|kill|disgusting|sick of|shame|protest|why)\b/i;
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#msg').value.trim();if(!v)return;$('#msg').value='';
+  if(SOFT.test(v)){say('❤️ positive vibes only ❤️','@you','me');sys('Your message was softened by VITA Positive Vibes AI™ to protect the viewing experience.');act(`Tried to say "${v.slice(0,60)}" in chat. It was replaced.`)}else{say(v,'@you','me');act(`Chatted in the stadium: "${v.slice(0,60)}"`)}});
+/* cams + heart cam */
+const cv=$('#ecg'),ctx=cv.getContext('2d');let cam='wide',ph=0;
+$('#cams').addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(!b)return;cam=b.dataset.cam;$$('#cams .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));arena.classList.toggle('close',cam==='close');cv.hidden=cam!=='heart'});
+function ecg(){
+  if(cam==='heart'){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+    const w=cv.width,h=cv.height;ctx.fillStyle='rgba(11,11,12,.78)';ctx.fillRect(0,0,w,h);ph+=1;
+    [[F.hrA,A.color,.36,A.name],[F.hrB,B.color,.76,B.name]].forEach(([hr,col,yy,nm])=>{ctx.strokeStyle=col;ctx.lineWidth=2.5*dpr;ctx.beginPath();const per=w/(hr/30);
+      for(let x=0;x<w;x+=2){const p=((x+ph*hr/20)%per)/per;let y=0;if(p>.4&&p<.44)y=-.6;else if(p>=.44&&p<.47)y=1;else if(p>=.47&&p<.5)y=-.25;else if(p>.65&&p<.75)y=-.12*Math.sin((p-.65)*31);ctx.lineTo(x,h*yy+y*h*.15)}
+      ctx.stroke();ctx.fillStyle=col;ctx.font=`${14*dpr}px "IBM Plex Mono",monospace`;ctx.fillText(`${nm} · ${Math.round(hr)} bpm`,12*dpr,h*yy-h*.17)})}
+  requestAnimationFrame(ecg)}
+/* ads */
+const ADS=[['Feeling the pressure?','Medexa CardioCalm™. Ask your employer if VITA covers it.'],['Lost tonight?','Funeral plans from €9/mo. FinalRest — sponsored partner.'],['Your heart, our business.','Northline Health Insurance. Coverage for winners.']];
+function showAd(){const a=pickOne(ADS);$('#adH').textContent=a[0];$('#adP').textContent=a[1];const box=$('#ad');box.hidden=false;let t=5;$('#adT').textContent=t;const iv=setInterval(()=>{t--;$('#adT').textContent=t;if(t<=0){clearInterval(iv);box.hidden=true}},1000)}
+newFight();say('Welcome to the stadium. Hope, delivered.','@medexa_official');setInterval(tick,reduce?1400:950);ecg();
+}
+</script>
+</body>
+</html>

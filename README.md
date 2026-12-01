@@ -6,7 +6,19 @@ Workers with health challenges subscribe to a fictional AI VR platform, **VITA.A
 
 **Live site:** https://naskholt.github.io/survival-games/
 
-The whole site is one file, `index.html`. It works on phones and laptops.
+It is a plain HTML, CSS and JavaScript site with no build step. It works on phones and laptops.
+
+## Pages
+- `index.html` home
+- `watch.html` public watch hub with every live fight
+- `stadium.html` battle stadium: watch, vote, chat and pay to change the fight
+- `join.html` the fighter app: scan, plan, match, fight, result
+- `fighters.html` profiles · `leaderboard.html` standings and memorial · `bets.html` betting market
+- `sponsors.html` ad portal · `employers.html` employer and insurer dashboard
+- `family.html` family and billing · `news.html` news and replays · `terms.html` terms of service
+- `reflect.html` step out of the system, including a log of everything you clicked
+
+Shared files are in `assets/` (styles, script, favicon). Your clicks are only stored in your own browser.
 
 ## Download it to your computer
 
@@ -14,7 +26,7 @@ The whole site is one file, `index.html`. It works on phones and laptops.
 1. On this page, click the green **Code** button.
 2. Click **Download ZIP**.
 3. Open your Downloads folder and double-click `survival-games-main.zip` to unzip it.
-4. Open the folder and double-click `index.html`. It opens in your web browser.
+4. Open the folder and double-click `index.html`. It opens in your web browser. Keep the `assets` folder next to the HTML files.
 
 ### Option 2: git clone (if you have git installed)
 ```

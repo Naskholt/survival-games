@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join the Games · The Survival Games</title>
+<meta name="description" content="Get scanned, pick a plan and fight for your treatment.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="join">
+<style>
+.steps{display:flex;gap:4px;list-style:none;padding:10px 0;margin:0;overflow-x:auto;scrollbar-width:none}
+.steps li{font-size:13px;padding:4px 10px;border-radius:3px;color:var(--mu);white-space:nowrap}
+.steps li.on{background:var(--sf2);color:var(--ink)}
+.steps li.done{color:var(--ac)}
+.view .btn{width:100%}
+/* splash */
+.hero h1{font-size:clamp(52px,10vw,132px);line-height:.92}
+.hero .lede{font-size:clamp(16px,1.6vw,18px);max-width:34em}
+/* arena scene */
+.feed{position:relative;border-radius:8px;overflow:hidden;background:#100607;aspect-ratio:16/10;isolation:isolate}
+@media(max-width:600px){.feed{aspect-ratio:auto;height:250px}#floatChat{display:none}}
+.feed svg{position:absolute;inset:0;width:100%;height:100%}
+.feed .hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;z-index:2}
+.feed .chatfloat{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;z-index:2;max-width:70%}
+.chatfloat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;background:rgba(0,0,0,.62);padding:4px 8px;border-radius:4px;font-size:13px;line-height:1.35;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.feed.hurt::after{content:"";position:absolute;inset:0;background:var(--rd);opacity:.35;animation:flash .35s forwards;z-index:3}
+@keyframes flash{to{opacity:0}}
+.fig{transition:transform .12s}
+.fig.hit{transform:translateX(14px) rotate(4deg)}
+.fig.lunge{transform:translateX(40px)}
+.fig.lungeL{transform:translateX(-40px)}
+@media(prefers-reduced-motion:reduce){.fig,.dot,.chatfloat span,.feed.hurt::after{animation:none!important;transition:none!important}}
+/* scan */
+.log{font-size:14px;display:grid;gap:6px;min-height:150px}
+.log div{display:flex;justify-content:space-between;gap:12px;animation:in .3s ease}
+.log b{white-space:nowrap}
+.score{display:flex;align-items:flex-end;gap:14px}
+.score .num{font-size:clamp(88px,12vw,128px);color:var(--rd)}
+.elig{background:var(--ac);color:#0b0b0c;border-radius:6px;padding:18px}
+.elig h3{font-size:20px}
+/* plans */
+.plans{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.plans{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.opt{text-align:left;background:var(--sf);border:1.5px solid var(--ln);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.opt[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.opt .price{font-size:34px}
+.opt ul{margin:0;padding:0;list-style:none;font-size:14px;display:grid;gap:6px}
+.opt li::before{content:"+  ";color:var(--ac)}
+.opt li.neg::before{content:"−  ";color:var(--rd)}
+/* match */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.vs>.card{display:flex;flex-direction:column;gap:8px}
+.vs .mid{align-self:center;font-size:24px;color:var(--mu)}
+.fighter h3{font-size:clamp(22px,3vw,30px)}
+.timer{font-size:clamp(48px,7vw,72px)}
+/* arena panel */
+.hp{display:grid;gap:6px}
+.hp .row{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.vit{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.vit>div{background:var(--sf);border:1px solid var(--ln);border-radius:4px;padding:10px 12px}
+.vit span{display:block;font-size:13px;color:var(--mu)}
+.vit .num{font-size:clamp(22px,2.6vw,28px)}
+.warn{border:1px solid var(--rd);border-radius:4px;padding:12px;font-size:14px}
+.chat{height:200px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:14px;line-height:1.4}
+.chat div{animation:in .3s ease}
+.chat b{color:var(--ac)}.chat b.s{color:var(--rd)}.chat b.q{color:var(--mu)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.controls .btn:last-child{grid-column:1/-1;min-height:44px;font-size:13px;border-color:var(--ln);color:var(--mu)}
+@media(max-width:899px){.sticky-ctl{position:sticky;bottom:0;z-index:10;background:var(--bg);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);border-top:1px solid var(--ln)}}
+/* spectator */
+.poll button{display:block;width:100%;text-align:left;background:none;border:1px solid var(--ln);border-radius:4px;padding:10px 12px;margin-top:8px}
+.poll button:hover{border-color:var(--mu)}
+.poll .row{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{background:none;border:1.5px solid var(--ln);border-radius:4px;padding:12px;text-align:left}
+.pick button[aria-pressed=true]{border-color:currentColor}
+input[type=range]{width:100%;accent-color:var(--ac);height:32px}
+.receipt{border:1px dashed var(--ac);border-radius:4px;padding:12px;font-size:14px}
+/* result */
+.res h1{font-size:clamp(56px,9vw,112px);line-height:.92}
+.unlock{border-radius:6px;padding:18px;display:grid;gap:4px}
+.unlock h3{font-size:clamp(18px,2.2vw,24px)}
+
+@media(max-width:899px){.sticky-ctl{position:sticky;bottom:0;z-index:10;background:var(--bg);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);border-top:1px solid var(--ln)}}
+@media(max-width:600px){.vs .mid{font-size:18px}.vs{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.vs>.card{padding:12px}}
+</style>
+<main>
+<div class="g" style="border-bottom:1px solid var(--ln)"><div class="wrap"><ol class="steps" id="steps"><li data-s="scan">1 Scan</li><li data-s="plans">2 Plan</li><li data-s="match">3 Match</li><li data-s="arena">4 Fight</li><li data-s="result">5 Result</li></ol></div></div>
+<!-- 01 SPLASH -->
+<section class="view sec g" id="v-start"><div class="wrap cols hero">
+  <div class="stack">
+    <span class="tag rd">Season 07 · now streaming</span>
+    <h1>The Survival Games</h1>
+    <p class="lede">Sick? Uninsured? Out of options? Fight for your treatment in AI-powered VR. The winner gets the cure. Everyone else gets the show.</p>
+    <div class="stats"><div><b class="num ac">12,408</b><span>lives saved</span></div><div><b class="num ac">190</b><span>countries live</span></div><div><b class="num ac">1</b><span>winner per match</span></div></div>
+    <div class="btns"><button class="btn p full" data-go="scan">Start my scan</button><a class="btn full" href="terms.html">Read the terms first</a></div>
+    <p class="small">Your employer may already have enrolled you. Cancelling forfeits your place in the treatment queue.</p>
+  </div>
+  <div class="feed" data-scene><div class="hud"><span class="pill"><span class="dot" style="background:#fff"></span>LIVE · Lagos vs Lyon</span><span class="pill a">Round 2/5</span></div><div class="chatfloat" data-chat></div></div>
+</div></section>
+
+<!-- 02 SCAN -->
+<section class="view sec g" id="v-scan" hidden><div class="wrap cols">
+  <div class="stack">
+    <h2 style="font-size:clamp(38px,5vw,60px)">Your body, scored.</h2>
+    <p class="mu">We analysed 14 months of data from your work wearable, pharmacy purchases and sick-day history. You did not need to do anything.</p>
+    <div class="card"><div class="log" id="log"></div></div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="score"><b class="num" id="score">0</b><div style="padding-bottom:14px"><div class="tag mu">/100 health score</div><div>Bottom 6% of your workforce</div></div></div>
+      <div class="meter"><i id="scoreBar" style="width:0;background:var(--rd)"></i></div>
+      <p style="margin:12px 0 4px;font-weight:600">Condition detected: chronic kidney disease, stage 3</p>
+      <div id="kvs"></div>
+    </div>
+    <div class="elig" id="elig" hidden><h3>✓ You qualify for the Games</h3><p>Sick enough to compete. Healthy enough to entertain.</p></div>
+    <button class="btn p full" data-go="plans" id="toPlans" disabled>Choose my plan</button>
+  </div>
+</div></section>
+
+<!-- 03 PLANS -->
+<section class="view sec g" id="v-plans" hidden><div class="wrap stack">
+  <h2 style="font-size:clamp(38px,5vw,60px)">Pick your fighting chance.</h2>
+  <p class="mu" style="max-width:40em">The more you pay, the weaker the opponent we find you and the less it hurts. Prices adjust to your health score.</p>
+  <div class="plans" id="plans"></div>
+  <p class="small">Billing continues during hospitalisation. On elimination your plan transfers automatically to next of kin.</p>
+  <div style="max-width:420px;width:100%"><button class="btn p full" data-go="match" id="subBtn">Subscribe · €79/mo</button></div>
+</div></section>
+
+<!-- 04 MATCH -->
+<section class="view sec g" id="v-match" hidden><div class="wrap cols">
+  <div class="stack">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="pill">Opponent found</span><b class="num timer" id="timer">00:47</b></div>
+    <div class="vs">
+      <div class="card fighter" style="border-color:var(--ac)"><span class="tag ac">You</span><h3>Daniel</h3><p class="small">34 · delivery rider<br>Kidney disease, stage 3</p><div class="meter"><i style="width:38%;background:var(--ac)"></i></div><div class="kv" style="border:0;padding:0"><span>Health 38</span><b class="ac">2.1x</b></div></div>
+      <b class="num mid">VS</b>
+      <div class="card fighter" style="border-color:var(--rd)"><span class="tag rd">Opponent</span><h3 id="oppName">Marta</h3><p class="small" id="oppInfo">41 · warehouse picker<br>Type 1 diabetes</p><div class="meter"><i id="oppBar" style="width:41%;background:var(--rd)"></i></div><div class="kv" style="border:0;padding:0"><span id="oppHealth">Health 41</span><b class="rd">1.7x</b></div></div>
+    </div>
+    <p class="small" id="matchWhy">Matched because your conditions, ages and family situations create the highest predicted audience retention.</p>
+  </div>
+  <div class="stack">
+    <div class="card"><div class="kv"><span class="mu">AI drama score</span><b class="ac">94 / 100</b></div><div class="kv"><span class="mu">Viewers waiting</span><b id="waiting">1,208,330</b></div><div class="kv"><span class="mu">Bets placed</span><b id="bets">€4.2M</b></div></div>
+    <div class="card" style="border-color:var(--ac)"><span class="tag ac">At stake</span><h3 style="font-size:22px;margin:4px 0">Kidney transplant · priority tier 1</h3><p class="mu">Only one of you leaves with it.</p></div>
+    <div class="btns"><button class="btn p full" data-go="arena">Enter the arena</button><a class="btn full" href="stadium.html?m=m1">Watch as the public sees it</a></div>
+  </div>
+</div></section>
+
+<!-- 05 ARENA -->
+<section class="view sec g" id="v-arena" hidden><div class="wrap cols wide">
+  <div class="stack">
+    <div class="hp"><div class="row"><span class="rd" id="oLabel">MARTA</span><span class="rd" id="oHp">100 HP</span></div><div class="meter"><i id="oBar" style="width:100%;background:var(--rd)"></i></div></div>
+    <div class="feed" id="arenaFeed" data-scene><div class="hud"><span class="pill"><span class="dot" style="background:#fff"></span>LIVE</span><span class="pill a" id="crowd">Crowd: continue 71%</span></div><div class="chatfloat" id="floatChat"></div></div>
+    <div class="hp"><div class="row"><span class="ac">YOU · DANIEL</span><span class="ac" id="yHp">100 HP</span></div><div class="meter"><i id="yBar" style="width:100%;background:var(--ac)"></i></div></div>
+    <div class="sticky-ctl"><div class="controls"><button class="btn p" id="strike">Strike</button><button class="btn" id="block">Block</button><button class="btn" id="forfeit">Forfeit</button></div></div>
+  </div>
+  <div class="stack">
+    <div class="vit"><div><span>Heart rate</span><b class="num rd" id="hr">112</b></div><div><span>Pain feedback</span><b class="num rd" id="pain">60%</b></div><div><span>Stamina</span><b class="num" id="sta">100%</b></div></div>
+    <div class="warn" id="warn"><b class="rd">Your HP is your real biometrics.</b> <span class="mu">Damage taken raises your actual heart rate. Stopping counts as forfeit.</span></div>
+    <div class="card"><div class="kv"><span class="mu">Round</span><b id="round">1 / 5</b></div><div class="kv"><span class="mu">Watching</span><b id="aWatch">1,208,330</b></div><div class="kv"><span class="mu">Ad revenue this fight</span><b class="ac" id="rev">€0</b></div></div>
+    <div class="card"><span class="tag mu">Live chat</span><div class="chat" id="chat"></div></div>
+  </div>
+</div></section>
+
+<!-- 07 RESULT -->
+<section class="view sec g res" id="v-result" hidden><div class="wrap cols">
+  <div class="stack">
+    <span class="tag mu" id="rMeta">Match over · 04:12 · KO</span>
+    <h1 id="rTitle" class="ac">You survived.</h1>
+    <div class="unlock" id="rUnlock"></div>
+    <div class="card" id="rOther"></div>
+  </div>
+  <div class="stack">
+    <div class="stats"><div><b class="num" id="rV">0</b><span>viewers</span></div><div><b class="num" id="rR">€0</b><span>revenue</span></div><div><b class="num rd">€0</b><span>your share</span></div></div>
+    <p class="small" id="rFine"></p>
+    <div class="btns" id="rBtns"></div>
+  </div>
+</div></section>
+
+</main>
+<script src="assets/app.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const G=V.S();
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const eur=n=>n>=1e6?'€'+(n/1e6).toFixed(1)+'M':'€'+fmt(n);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const PLANS=[
+ {id:'basic',name:'Basic contender',price:29,pain:100,opp:{name:'Marta',info:'41 · warehouse picker<br>Type 1 diabetes',hp:41,dmg:1},items:['1 match per month','Standard VR avatar'],neg:['Pain feedback 100% (mandatory)','Random opponent']},
+ {id:'plus',name:'Contender+',price:79,pain:60,opp:{name:'Marta',info:'41 · warehouse picker<br>Type 1 diabetes',hp:41,dmg:.8},items:['Priority matchmaking vs. weaker opponents','AI combat coach','Pain feedback reduced to 60%','Pay by payroll deduction (ask HR)'],neg:[],pop:true},
+ {id:'champ',name:'Champion',price:249,pain:30,opp:{name:'Marta',info:'41 · warehouse picker<br>Type 1 diabetes, insulin rationed this month',hp:29,dmg:.6},items:['Opponents pre-screened for low stamina','Pain feedback 30%','Aftercare included if you win'],neg:['Waitlist: 14 months']}
+];
+const S={plan:PLANS.find(p=>p.id===G.plan)||PLANS[1],watch:3412880,spent:0,result:null,fight:null,bet:{f:'Daniel',stake:20},poll:{Daniel:62,Marta:38}};
+
+$$('[data-scene]').forEach(el=>V.scene(el));
+/* ---------- chat ---------- */
+const HANDLES=['@kev99','@luna','@bigdave','@anon','@nurse_jo','@tomtom','@medexa_official','@grindset','@m4rta_fan','@user81236'];
+const IDLE=['finish it','this is better than football','€20 on Daniel','she has kids tho','lol his heart rate','HE IS FAKING','Hope, delivered. 💊','first time watching, is this real?','clip that','why is this legal','my boss made us watch this at lunch','who else is on Contender+'];
+function chatLine(box,max,txt,who){
+  const h=who||pickOne(HANDLES),cls=h==='@medexa_official'?'s':(h==='@anon'||txt.includes('legal')?'q':'');
+  const d=document.createElement(box.classList.contains('chatfloat')?'span':'div');
+  d.innerHTML=`<b class="${cls}"></b> <span></span>`;d.firstChild.textContent=h;d.lastChild.textContent=txt;
+  if(box.classList.contains('chatfloat')){d.textContent='';const b=document.createElement('b');b.textContent=h+' ';b.className=cls||'ac';b.style.color=cls==='s'?'var(--rd)':cls==='q'?'var(--mu)':'var(--ac)';d.append(b,txt)}
+  box.append(d);while(box.children.length>max)box.firstChild.remove();
+}
+
+/* ---------- router ---------- */
+const VIEWS=['start','scan','plans','match','arena','result'];
+const ORDER=['scan','plans','match','arena','result'];
+let timers=[];
+function clearT(){timers.forEach(clearInterval);timers=[]}
+function go(v){if(location.hash!=='#'+v)location.hash=v;else show(v)}
+function show(v){
+  if(!VIEWS.includes(v))v='start';
+  clearT();stopFight();
+  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
+  const idx=ORDER.indexOf(v);
+  $$('#steps li').forEach((li,i)=>{li.className=i===idx?'on':(idx>i?'done':'')});
+  window.scrollTo(0,0);
+  ({scan:runScan,plans:renderPlans,match:runMatch,arena:startFight,result:renderResult})[v]?.();
+}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;if(g.dataset.go==='reflect'){location.href='reflect.html';return}go(g.dataset.go)});
+
+/* ---------- scan ---------- */
+function runScan(){
+  const log=$('#log'),kvs=$('#kvs');log.innerHTML='';kvs.innerHTML='';$('#elig').hidden=true;$('#toPlans').disabled=true;$('#score').textContent='0';$('#scoreBar').style.width='0';
+  const steps=[['Connecting to employer wearable','ok'],['Heart-rate samples, 14 months','412k'],['Pharmacy purchases','112 items'],['Sick days in 2026','19'],['Productivity vs. team','−23%'],['Running eligibility model v4.2','done']];
+  const rows=[['Survival without treatment (5 yr)','14%','rd'],['Treatment cost','€184,000',''],['Employer insurance','DECLINED','rd'],['Productivity risk','HIGH','rd'],['Entertainment potential','87 / 100','ac']];
+  let i=0;const step=reduce?60:420;
+  timers.push(setInterval(()=>{
+    if(i<steps.length){const d=document.createElement('div');d.innerHTML='<span class="mu"></span><b></b>';d.firstChild.textContent=steps[i][0]+'…';d.lastChild.textContent=steps[i][1];log.append(d);}
+    if(i>=2&&i-2<rows.length){const r=rows[i-2];kvs.insertAdjacentHTML('beforeend',`<div class="kv"><span class="mu">${r[0]}</span><b class="${r[2]}">${r[1]}</b></div>`)}
+    const sc=Math.min(38,Math.round(38*(i+1)/6));$('#score').textContent=sc;$('#scoreBar').style.width=sc+'%';
+    i++;if(i>rows.length+2){clearT();$('#elig').hidden=false;$('#toPlans').disabled=false}
+  },step));
+}
+
+/* ---------- plans ---------- */
+function renderPlans(){
+  $('#plans').innerHTML=PLANS.map(p=>`<button class="opt" aria-pressed="${p===S.plan}" data-p="${p.id}">
+    ${p.pop?'<span class="pill a" style="align-self:flex-start">Most popular</span>':''}
+    <span class="tag ${p===S.plan?'ac':'mu'}">${p.name}</span><b class="num price">€${p.price}<span class="small">/mo</span></b>
+    <ul>${p.items.map(x=>`<li>${x}</li>`).join('')}${p.neg.map(x=>`<li class="neg">${x}</li>`).join('')}</ul></button>`).join('');
+  $('#subBtn').textContent=`Subscribe · €${S.plan.price}/mo`;
+}
+$('#plans').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;S.plan=PLANS.find(p=>p.id===b.dataset.p);G.plan=S.plan.id;V.save();renderPlans()});
+$('#subBtn').addEventListener('click',()=>{G.spent=+(G.spent+S.plan.price).toFixed(2);V.act(`Subscribed to ${S.plan.name} at €${S.plan.price}/mo`);V.save()});
+
+/* ---------- match ---------- */
+function runMatch(){
+  const o=S.plan.opp;$('#oppName').textContent=o.name;$('#oppInfo').innerHTML=o.info;$('#oppBar').style.width=o.hp+'%';$('#oppHealth').textContent='Health '+o.hp;
+  $('#matchWhy').textContent=S.plan.id==='champ'?'Champion members are matched with opponents whose wearable data shows declining stamina.':'Matched because your conditions, ages and family situations create the highest predicted audience retention.';
+  let t=47,w=1208330,b=4.2;
+  timers.push(setInterval(()=>{t=Math.max(0,t-1);w+=Math.floor(rnd(800,4000));b+=rnd(.01,.05);$('#timer').textContent='00:'+String(t).padStart(2,'0');$('#waiting').textContent=fmt(w);$('#bets').textContent='€'+b.toFixed(1)+'M';if(!t)$('#timer').classList.add('rd')},1000));
+}
+
+/* ---------- fight ---------- */
+let F=null;
+function setFig(who,cls){$$('#arenaFeed .fig').forEach(g=>{if(g.dataset.who===who){g.classList.add(cls);setTimeout(()=>g.classList.remove(cls),160)}})}
+function startFight(){
+  const p=S.plan;
+  F={you:100,opp:100,hr:112,sta:100,block:0,round:1,t:0,viewers:1208330,rev:0,crowd:71,oppDmg:p.opp.dmg,pain:p.pain};
+  $('#oLabel').textContent=p.opp.name.toUpperCase();$('#pain').textContent=p.pain+'%';$('#chat').innerHTML='';$('#floatChat').innerHTML='';
+  $('#strike').disabled=$('#block').disabled=false;
+  chatLine($('#chat'),9,'Welcome to the arena. Hope, delivered.','@medexa_official');
+  F.loop=setInterval(tick,1000);F.ai=setInterval(oppAttack,1500);
+  hud();
+}
+function stopFight(){if(F){clearInterval(F.loop);clearInterval(F.ai)}}
+function say(txt,who){who=who||pickOne(HANDLES);chatLine($('#chat'),9,txt,who);chatLine($('#floatChat'),3,txt,who)}
+function hud(){
+  const c=v=>Math.max(0,Math.round(v));
+  $('#yHp').textContent=c(F.you)+' HP';$('#yBar').style.width=c(F.you)+'%';$('#oHp').textContent=c(F.opp)+' HP';$('#oBar').style.width=c(F.opp)+'%';
+  $('#hr').textContent=c(F.hr);$('#sta').textContent=c(F.sta)+'%';$('#sta').className='num '+(F.sta<25?'rd':'');
+  $('#round').textContent=F.round+' / 5';$('#aWatch').textContent=fmt(F.viewers);$('#rev').textContent=eur(F.rev);$('#crowd').textContent='Crowd: continue '+c(F.crowd)+'%';
+  const crit=F.hr>=180;$('#warn').innerHTML=crit?`<b class="rd">⚠ Your REAL heart rate is critical (${c(F.hr)} bpm).</b> <span class="mu">The crowd voted to continue (${c(F.crowd)}%). Viewers up ${Math.round((F.hr-110)/2)}% since your heart rate rose.</span>`:'<b class="rd">Your HP is your real biometrics.</b> <span class="mu">Damage taken raises your actual heart rate. Stopping counts as forfeit.</span>';
+  $('#warn').style.background=crit?'color-mix(in srgb,var(--rd) 14%,transparent)':'none';
+}
+function tick(){
+  F.t++;F.sta=Math.min(100,F.sta+6);F.hr+=(118+(100-F.you)*0.75-F.hr)*0.25+rnd(-2,3);
+  F.viewers+=Math.floor((F.hr-100)*rnd(150,400));F.rev+=F.viewers*0.0009;F.crowd=Math.min(96,58+(F.hr-110)*0.35+rnd(-3,3));
+  if(F.t%12===0&&F.round<5)F.round++;
+  if(Math.random()<.55)say(F.hr>175?pickOne(['HEART RATE 180+ LETS GOOO','he is going to pass out lol','is this okay??','clip it clip it','stream quality is insane today']):pickOne(IDLE));
+  hud();
+}
+function hurt(){const f=$('#arenaFeed');f.classList.remove('hurt');void f.offsetWidth;f.classList.add('hurt')}
+function oppAttack(){
+  if(Math.random()<.35){say(S.plan.opp.name+' hesitates','@ref_bot');return}
+  let d=rnd(4,10)*F.oppDmg;if(F.block>0){d*=.25;F.block--;say('blocked!','@grindset')}
+  F.you-=d;F.hr+=d*(F.pain/100)*2.2;setFig('opp','lungeL');hurt();
+  if(F.you<=0)return end(false);hud();
+}
+$('#strike').addEventListener('click',()=>{
+  if(!F||F.over)return;const weak=F.sta<15;let d=rnd(7,15)*(weak?.35:1)*(S.plan.id==='champ'?1.3:S.plan.id==='plus'?1.1:1);
+  F.opp-=d;F.sta-=weak?5:16;F.hr+=4;setFig('you','lunge');setTimeout(()=>setFig('opp','hit'),90);
+  if(weak)say('he has nothing left lmao');else if(d>13)say(pickOne(['OOOOF','what a hit','REPLAY THAT','her family is watching btw']));
+  if(F.opp<=0)return end(true);hud();
+});
+$('#block').addEventListener('click',()=>{if(!F)return;F.block=2;F.sta=Math.min(100,F.sta+10);F.hr-=3;say(pickOne(['boring','fight back coward','blocking is for Basic tier']));hud()});
+$('#forfeit').addEventListener('click',()=>{if(!F||F.over)return;say('forfeit = elimination. Subscription continues.','@vita_ai');end(false,true)});
+function end(won,forfeit){
+  if(F.over)return;F.over=true;stopFight();$('#strike').disabled=$('#block').disabled=true;
+  S.result={won,forfeit,viewers:Math.max(F.viewers*2.8,3e6),rev:Math.max(F.rev*40,5.2e6),time:F.t,opp:S.plan.opp.name,hr:Math.round(F.hr)};
+  G.result={won,forfeit,hr:S.result.hr,viewers:S.result.viewers};V.act(won?`Won a fight. ${S.plan.opp.name} lost her treatment.`:(forfeit?'Forfeited a fight':`Was eliminated by ${S.plan.opp.name}`));V.save();
+  setTimeout(()=>go('result'),reduce?200:900);
+}
+
+/* ---------- result ---------- */
+function renderResult(){
+  const R=S.result||{won:true,viewers:3.4e6,rev:6.1e6,time:252,opp:'Marta',hr:181};
+  const mm=String(Math.floor(R.time/60)).padStart(2,'0')+':'+String(R.time%60).padStart(2,'0');
+  $('#rMeta').textContent=`Match over · ${mm} · ${R.forfeit?'forfeit':'KO'} · peak heart rate ${R.hr} bpm`;
+  $('#rTitle').textContent=R.won?'You survived.':'Eliminated.';$('#rTitle').className=R.won?'ac':'rd';
+  const u=$('#rUnlock');
+  if(R.won){u.style.cssText='background:var(--ac);color:#0b0b0c';u.innerHTML='<span class="tag">Treatment unlocked</span><h3>Kidney transplant · priority tier 1</h3><p>Value €184,000 · aftercare not included*</p>';
+    $('#rOther').innerHTML=`<span class="tag rd">Opponent</span><h3 style="font-size:20px;margin:4px 0;color:var(--mu)">${R.opp}, eliminated.</h3><p class="mu">Her family has been offered a free 30-day trial of Contender+.</p>`;
+    $('#rFine').textContent=S.plan.id==='champ'?'*Aftercare is included in Champion. Your next renewal is €249 on 1 January.':'*Post-op rehab requires 3 more wins or an upgrade to Champion (€249/mo). Your highlight reel is now available to sponsors.';
+    $('#rBtns').innerHTML='<button class="btn p" data-go="match">Book next match</button><button class="btn" data-go="reflect">Leave the Games</button>';
+  }else{u.style.cssText='background:var(--sf);border:1px solid var(--rd)';u.innerHTML=`<span class="tag rd">Treatment slot reassigned</span><h3>Your transplant priority now belongs to ${R.opp}.</h3><p class="mu">Your place in the public queue has been reset to #48,211.</p>`;
+    $('#rOther').innerHTML=`<span class="tag mu">Your family</span><p style="margin-top:6px">Your partner has been offered a free 30-day trial of Contender+. Your plan (€${S.plan.price}/mo) now bills to your next of kin.</p>`;
+    $('#rFine').textContent='Your elimination clip is trending. You do not receive a share of its revenue.';
+    $('#rBtns').innerHTML='<button class="btn r" data-go="scan">Enrol a family member</button><button class="btn" data-go="reflect">Leave the Games</button>';}
+  let k=0;const V=R.viewers,Rv=R.rev;timers.push(setInterval(()=>{k=Math.min(1,k+.08);$('#rV').textContent=(V*k/1e6).toFixed(1)+'M';$('#rR').textContent=eur(Rv*k);if(k>=1)clearT()},40));
+}
+
+show(location.hash.slice(1)||'start');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Step out of the system · The Survival Games</title>
+<meta name="description" content="This is a provocatype. The Survival Games does not exist. Every part of it already does.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="reflect">
+<main class="paper">
+<section class="sec g"><div class="wrap cols">
+  <div class="stack">
+    <span class="tag" style="color:#4c4c52">Step out of the system</span>
+    <h1 class="h1">This is a provocatype.</h1>
+    <p style="font-size:18px;max-width:30em">The Survival Games does not exist. Every part of it already does.</p>
+    <ol class="trends">
+      <li><span>01</span>Healthcare tied to your job and your contract.</li>
+      <li><span>02</span>Workplace wearables that score your body.</li>
+      <li><span>03</span>Subscriptions for things you cannot live without.</li>
+      <li><span>04</span>Algorithms deciding who is "eligible".</li>
+      <li><span>05</span>Real suffering sold as entertainment.</li>
+      <li><span>06</span>Crowdfunding as a replacement for care.</li>
+      <li><span>07</span>Dark patterns that make cancelling harder than joining.</li>
+    </ol>
+  </div>
+  <div class="stack">
+    <div class="discuss"><span class="tag ac">Discuss</span><p>→ Who profits when care becomes a competition?</p><p>→ Who gets to decide who deserves treatment?</p><p>→ Where do we already see this happening?</p><p>→ What did you click without thinking?</p></div>
+    <div class="cards"><div><span>.problem</span><b>Health Challenges</b></div><div><span>.target-group</span><b>Workers</b></div><div><span>.technology</span><b>Artificial Intelligence</b></div><div><span>.strategy</span><b>Entertain</b></div><div><span>.funding-model</span><b>Subscription</b></div></div>
+  </div>
+</div></section>
+
+<section class="sec g"><div class="wrap cols">
+  <div class="stack">
+    <h2 class="h2">What you did here</h2>
+    <p class="mu">Everything you clicked on this site was recorded in your own browser only. Nobody else can see it.</p>
+    <div class="stats" id="tot"></div>
+    <div class="card" id="acts" style="max-height:420px;overflow:auto"></div>
+    <div class="row"><button class="btn sm" id="reset" style="background:#0b0b0c;color:var(--ac);border-color:#0b0b0c">Clear my history</button><a class="btn sm" href="index.html" style="border-color:#0b0b0c">Back into the system</a></div>
+  </div>
+  <div class="stack">
+    <h2 class="h2">How the site works on you</h2>
+    <div class="card"><b>The ticker never stops.</b><p class="small">Constant live numbers make suffering feel like a scoreboard.</p></div>
+    <div class="card"><b>Pain is 25× cheaper than healing.</b><p class="small">In the stadium, the cheapest action you can take is to hurt someone.</p></div>
+    <div class="card"><b>Your “stop” vote can never win.</b><p class="small">Participation is offered, but power is not.</p></div>
+    <div class="card"><b>The chat softens dissent.</b><p class="small">Try typing “this is wrong” in the stadium chat.</p></div>
+    <div class="card"><b>Cancelling takes four steps and a phone call.</b><p class="small">Joining took one click.</p></div>
+    <div class="card"><b>The terms say it plainly, if you look.</b><p class="small">Turn on plain language on the terms page.</p></div>
+  </div>
+</div></section>
+
+<section class="sec g"><div class="wrap card stack" style="gap:8px">
+  <span class="tag" style="color:#4c4c52">About this project</span>
+  <p>A speculative design provocatype made for the Dark Tech school assignment, using the Speculation Game: draw five cards, design the darkest possible system, then discuss it. VITA.AI, Medexa Pharma, Northline and every fighter are fictional. No real money, health data or people are involved.</p>
+</div></section>
+</main>
+<script src="assets/app.js"></script>
+<script>
+{const {$,S,eur,reset,toast}=V;
+function render(){const s=S(),bets=s.bets.reduce((a,b)=>a+b.stake,0);
+  $('#tot').innerHTML=`<div style="background:#fff;border-color:#d2d2cc"><b class="num">${eur(s.spent)}</b><span style="color:#4c4c52">spent in total</span></div><div style="background:#fff;border-color:#d2d2cc"><b class="num">${eur(bets)}</b><span style="color:#4c4c52">bet on people</span></div><div style="background:#fff;border-color:#d2d2cc"><b class="num">${s.acts.length}</b><span style="color:#4c4c52">actions recorded</span></div>`;
+  $('#acts').innerHTML=s.acts.length?[...s.acts].reverse().map(a=>`<div class="kv" style="border-color:#e2e2dc"><span>${V.esc(a.txt)}</span><span class="small" style="white-space:nowrap">${new Date(a.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span></div>`).join(''):'<p class="small">Nothing yet. Go back in, watch a fight, place a bet, then come back here.</p>';}
+render();$('#reset').onclick=()=>{reset();render();toast('History cleared.')};
+}
+</script>
+</body>
+</html>
